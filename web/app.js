@@ -5,8 +5,9 @@ import { drawCard } from './card.js';
 const $ = id => document.getElementById(id);
 const player = new Player($('player'));
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-// Inside the Android app, a native channel saves files to the gallery.
+// Inside the Android and Windows apps, a native channel saves the files.
 const native = window.SnipsaveNative;
+const desktop = Boolean(native?.desktop), phone = native && !desktop;
 const tell = (action, data = {}) => native.postMessage(JSON.stringify({ action, ...data }));
 
 let post = null;                       // what the server said about the link
@@ -167,9 +168,10 @@ function refresh(force) {
   $('trimBox').hidden = still || !item?.duration;
   $('trim').hidden = !choice.clip;
   const quality = item?.qualities?.find(q => q.height === choice.height);
-  const phoneClip = native && choice.clip && post.youtube_id && choice.height > 1080;
+  const phoneClip = phone && choice.clip && post.youtube_id && choice.height > 1080;
   $('codecNote').hidden = !quality || quality.h264 || (choice.clip && !phoneClip);
   $('codecNote').textContent = phoneClip ? 'On phones, YouTube clips are saved at up to 1080p. Whole videos can still be saved at this size.'
+    : desktop ? "This size uses a newer video format. If your player can't open it, choose 1080p."
     : native ? 'This size uses a newer video format. If your phone struggles to play it, choose 1080p.'
     : 'This size uses a newer video format that iPhone Photos may not play. Choose 1080p or lower, or save a clip, for a file that plays anywhere.';
   const next = choice.kind.startsWith('tweet_') ? 'card' : 'media';
@@ -199,7 +201,7 @@ function drawButton() {
   }
   $('downloadText').textContent = text;
 }
-const progressText = job => job.status === 'done' ? 'Saving to your phone' : `${job.stage}${job.progress ? ` ${Math.floor(job.progress * 100)}%` : ''}`;
+const progressText = job => job.status === 'done' ? desktop ? 'Saving to your PC' : 'Saving to your phone' : `${job.stage}${job.progress ? ` ${Math.floor(job.progress * 100)}%` : ''}`;
 
 async function showStage(next, item) {
   $('player').style.backgroundImage = next === 'media' && post.youtube_id && post.has_thumb ? `url("${media('thumb')}")` : '';
@@ -387,13 +389,14 @@ async function follow(job, id) {
 
 const isActive = job => ['queued', 'running'].includes(job.status) || (job.status === 'done' && !job.saved && !job.saveError);
 
-/** Only the Android app has a library: its files stay on the phone. */
+/** Only the apps have a library: their files stay on the device. */
 function remember() {
   const kept = [...jobs.values()].filter(job => job.saved).slice(-60)
     .map(({ id, label, filename, size, saved, thumb }) => ({ id, label, filename, size, saved, thumb, status: 'done' }));
+  if (desktop) return tell('remember', { library: JSON.stringify(kept) });   // the page's address can change between starts
   try { localStorage.setItem('library', JSON.stringify(kept)); } catch { /* full: the files themselves are safe */ }
 }
-if (native) try { for (const job of JSON.parse(localStorage.getItem('library') || '[]')) jobs.set(job.id, job); } catch { /* start fresh */ }
+if (native) try { for (const job of JSON.parse((desktop ? native.library : localStorage.getItem('library')) || '[]')) jobs.set(job.id, job); } catch { /* start fresh */ }
 
 function seen() { for (const job of jobs.values()) job.fresh = false; badge(); }
 function badge() {
@@ -448,9 +451,9 @@ function thumb(job) {
 }
 
 function actions(job, active) {
-  const button = (picture, label, run) => { const b = make('button', { type: 'button', className: 'icon', onclick: run }, icon(picture)); b.setAttribute('aria-label', `${label}: ${job.label}`); return b; };
+  const button = (picture, label, run) => { const b = make('button', { type: 'button', className: 'icon', onclick: run }, icon(picture)); b.setAttribute('aria-label', `${label}: ${job.label}`); if (desktop) b.title = label; return b; };
   const box = make('div', { className: 'acts' });
-  if (job.saved) box.append(button('share', 'Share', () => share(job)));
+  if (job.saved) box.append(desktop ? button('folder', 'Show in folder', () => share(job)) : button('share', 'Share', () => share(job)));
   if (active && job.status !== 'done') box.append(button('x', 'Cancel', () => api(`/api/jobs/${job.id}`, { method: 'DELETE' }).catch(error => toast(error.message))));
   else if (!active) box.append(button('x', 'Remove from list', () => {
     jobs.delete(job.id); document.getElementById(`job-${job.id}`).remove(); $('nothing').hidden = Boolean(jobs.size);
@@ -473,6 +476,7 @@ function renderRecent() {
 $('form').onsubmit = event => { event.preventDefault(); $('url').blur(); open($('url').value); };
 const typed = () => { const has = Boolean($('url').value); $('clear').hidden = !has; $('paste').hidden = has || (!native && !navigator.clipboard?.readText); };
 const fill = text => { $('url').value = text.trim(); typed(); if ($('url').value) open($('url').value); else toast('Your clipboard is empty'); };
+const take = text => { if (text.trim()) { $('url').value = text.trim(); typed(); open($('url').value); } };
 $('url').oninput = () => { problem(); typed(); };
 $('clear').onclick = () => { $('url').value = ''; problem(); typed(); $('url').focus(); };
 $('paste').onclick = async () => {
@@ -490,7 +494,16 @@ $('sources').replaceChildren(...[['youtube', 'YouTube', 'https://www.youtube.com
 
 if (!native) document.body.classList.add('web');
 if (native) {
-  $('tipShare').textContent = 'Tap Share'; $('tipPick').textContent = 'Pick Snipsave';
+  if (phone) { $('tipShare').textContent = 'Tap Share'; $('tipPick').textContent = 'Pick Snipsave'; }
+  else {
+    $('tipShare').previousElementSibling.replaceChildren(icon('link'));
+    $('tipShare').textContent = 'Copy its link'; $('tipPick').textContent = 'Paste or drop it here';
+    // Ctrl+V, or a link dropped anywhere in the window, opens it.
+    addEventListener('paste', event => { if (!/^(INPUT|TEXTAREA)$/.test(event.target.tagName)) take(event.clipboardData.getData('text')); });
+    addEventListener('dragover', event => event.preventDefault());
+    addEventListener('drop', event => { event.preventDefault(); take(event.dataTransfer.getData('text/uri-list') || event.dataTransfer.getData('text')); });
+    addEventListener('keydown', event => { if (event.key === 'Escape' && view === 'post' && event.target.tagName !== 'INPUT') back(); });
+  }
   const updating = on => { $('updateNow').disabled = on; $('updateLater').hidden = on; $('updateBar').hidden = !on; };
   $('updateLater').onclick = () => { $('update').hidden = true; };
   $('updateNow').onclick = () => {
@@ -514,13 +527,14 @@ if (native) {
       updating(false); $('updateNow').textContent = $('updateNow').dataset.label || 'Update';
       $('updateProblem').textContent = message.reason; $('updateProblem').hidden = !message.reason;
     }
+    if (message.type === 'notice') toast(message.text);
     if (message.type === 'paste') fill(message.text);
     if (message.type === 'shared') { $('url').value = message.text; typed(); open(message.text); }
     if (message.type === 'back') { if (view === 'home') tell('exit'); else back(); }
     if (message.type === 'saved' && jobs.has(message.id)) {
       const job = jobs.get(message.id);
       if (message.uri) job.saved = { uri: message.uri, mime: message.mime, place: message.place };
-      else job.saveError = "Couldn't save the file. Check that your phone has free space.";
+      else job.saveError = "Couldn't save the file. Check that your " + (desktop ? 'PC' : 'phone') + ' has free space.';
       if (job.saved && view !== 'post') toast(`Saved to ${job.saved.place}`);
       if (job.saveError && job === current) current = null, toast(job.saveError), drawButton();
       // The page may hear about the save before its own progress check does.

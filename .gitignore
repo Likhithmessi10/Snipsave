@@ -17,3 +17,4 @@ android/app/src/main/assets/engine.*
 *.jks
 *.keystore
 .claude/
+desktop/build/

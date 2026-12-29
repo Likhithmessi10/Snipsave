@@ -1,7 +1,7 @@
-<#  Builds the Android app and everything a GitHub release needs into .\release.
+<#  Builds the Windows and Android apps and everything a GitHub release needs into .\release.
 
     A new version for your users:
-        powershell -ExecutionPolicy Bypass -File build-apk.ps1 -Version 1.4 -Notes "Fixed Instagram albums"
+        powershell -ExecutionPolicy Bypass -File build-release.ps1 -Version 1.5 -Notes "Fixed Instagram albums"
     Only rebuild this version: leave out -Version and -Notes.
 
     Needs Android Studio and the server's Python environment (run start.ps1 once).  #>
@@ -36,6 +36,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Packing the engine failed.' }
     & (Join-Path $android 'gradlew.bat') -p $android assembleRelease --console=plain -q --no-daemon
     if ($LASTEXITCODE -ne 0) { throw 'The Android build failed.' }
+    & (Join-Path $root 'server\.venv\Scripts\python.exe') (Join-Path $root 'desktop\build.py')
+    if ($LASTEXITCODE -ne 0) { throw 'The Windows build failed.' }
 } catch {
     [IO.File]::WriteAllText($gradleFile, $before, $utf8)   # a failed build uses up no version
     throw
@@ -44,9 +46,9 @@ try {
 $release = Join-Path $root 'release'
 New-Item -ItemType Directory -Force $release | Out-Null
 $files = [ordered]@{}
-foreach ($kind in @(@('arm64-v8a', 'Snipsave.apk'), @('armeabi-v7a', 'Snipsave-old-phones.apk'))) {
+foreach ($kind in @(@('windows', 'Snipsave-Setup.exe'), @('arm64-v8a', 'Snipsave.apk'), @('armeabi-v7a', 'Snipsave-old-phones.apk'))) {
     $file = Join-Path $release $kind[1]
-    Copy-Item (Join-Path $android "app\build\outputs\apk\release\app-$($kind[0])-release.apk") $file -Force
+    if ($kind[0] -ne 'windows') { Copy-Item (Join-Path $android "app\build\outputs\apk\release\app-$($kind[0])-release.apk") $file -Force }
     $files[$kind[0]] = [ordered]@{
         url    = "$repo/releases/download/v$Version/$($kind[1])"
         size   = (Get-Item $file).Length
@@ -61,7 +63,7 @@ Write-Host ''
 Write-Host "Snipsave $Version is ready in $release"
 Write-Host ''
 Write-Host '1. Commit and push your code.'
-Write-Host '2. Open this page, drop in all 3 files from the release folder, and press Publish release:'
+Write-Host '2. Open this page, drop in all 4 files from the release folder, and press Publish release:'
 Write-Host "   $page"
 Write-Host ''
-Write-Host 'Phones offer the update after you publish.'
+Write-Host 'Both apps offer the update after you publish.'

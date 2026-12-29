@@ -10,5 +10,6 @@ cookies*.txt
 android
 *.apk
 release
-build-apk.ps1
+build-release.ps1
+desktop
 README.md

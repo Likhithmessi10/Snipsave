@@ -1,9 +1,18 @@
 # Snipsave
 
 Save videos, clips and posts from YouTube, X, Instagram and the other sites yt-dlp supports.
-Browsers get a full website with the downloader at the top. The Android app and copies installed from the
-browser show the plain app instead. Both are the same page in `web/`; website-only parts live in
-`web/site.css`, `web/site.js` and `web/site/`.
+## Download
+
+| | |
+|---|---|
+| **Windows 10 or 11** | [Snipsave-Setup.exe](https://github.com/Likhithmessi10/Snapsave/releases/latest/download/Snipsave-Setup.exe) |
+| **Android 10 or newer** | [Snipsave.apk](https://github.com/Likhithmessi10/Snapsave/releases/latest/download/Snipsave.apk) |
+
+Free, no account, no ads. Everything runs on your own device, and the app tells you when a new version is out.
+
+**Windows may say "Windows protected your PC"** because the installer isn't signed by a paid publisher
+certificate. Choose *More info*, then *Run anyway*. If a phone says the app isn't compatible, use
+[this version](https://github.com/Likhithmessi10/Snapsave/releases/latest/download/Snipsave-old-phones.apk).
 
 | Source | What you can save |
 |---|---|
@@ -12,23 +21,20 @@ browser show the plain app instead. Both are the same page in `web/`; website-on
 | Instagram | Reels, photos and albums at the largest size Instagram serves |
 | Other sites | Whole video, clip or MP3 |
 
-## Run it on Windows
+## Windows app
 
-Needs Python 3.10+ (3.12 recommended), ffmpeg 8 or newer, and Node or Deno.
+Installs for the current user without administrator rights. Files go to `Downloads\Snipsave`. Paste a link with
+Ctrl+V anywhere in the window, or drop one on it. The app looks for new versions when it opens and every few
+hours while it is open; Update downloads the new version, installs it and reopens. The Library is kept.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File start.ps1
-```
+It includes Python, yt-dlp, ffmpeg and QuickJS, and shows its page with Microsoft Edge WebView2, which Windows 11
+and nearly all Windows 10 PCs already have. yt-dlp updates itself from PyPI between releases. If something goes
+wrong, look in `%LOCALAPPDATA%\Snipsave\log.txt`.
 
-Add `-Lan` for phones on the same Wi-Fi, or `-Public` for an `https://` address that works anywhere.
-Anyone who has the address can use it.
-
-**Python 3.10 is being dropped by yt-dlp.** Once it is, updates stop and YouTube will break soon after.
-Install Python 3.12, delete `server\.venv`, and run `start.ps1` again.
+The code is in `desktop/`: `Snipsave.cs` is the window, `installer.iss` the installer, `build.py` builds both.
 
 ## Android app
 
-Get it from the [latest release](https://github.com/Likhithmessi10/Snapsave/releases/latest).
 `Snipsave.apk` is a complete app: the download engine runs on the phone, so no PC or server is needed.
 Use `Snipsave-old-phones.apk` only if a phone says the first one isn't compatible. Android 10 or newer.
 
@@ -46,28 +52,49 @@ and stories can't be saved.
 Files go to Movies, Music or Pictures, in a `Snipsave` folder. The app updates its yt-dlp engine from PyPI
 by itself, at most once a day. YouTube clips are limited to 1080p on phones; whole videos are not.
 
-### Release an update
+The apps include ffmpeg (GPL-3.0), and the Android one youtubedl-android (GPL-3.0). If you give the APK to others, offer them the source too.
 
-Needs Android Studio, on the PC that has `android/signing/`.
+## Release an update
+
+One script builds both apps. It needs Windows, Android Studio, the Python environment that `start.ps1` creates,
+and `android/signing/`.
 
 1. Fix the bug, then build the next version. The notes are what users will read:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File build-apk.ps1 -Version 1.4 -Notes "Fixed Instagram albums"
+   powershell -ExecutionPolicy Bypass -File build-release.ps1 -Version 1.5 -Notes "Fixed Instagram albums"
    ```
 2. Commit and push the code.
-3. Open the link the script prints, drop in all three files from the `release` folder
-   (`Snipsave.apk`, `Snipsave-old-phones.apk`, `update.json`) and press **Publish release**.
+3. Open the link the script prints, drop in all four files from the `release` folder
+   (`Snipsave-Setup.exe`, `Snipsave.apk`, `Snipsave-old-phones.apk`, `update.json`) and press **Publish release**.
 
-Phones offer the update from then on, and the website's download button serves it too. Pushing code alone
-doesn't notify anyone. Keep the tag the page suggests, and don't tick "pre-release": phones only see the
-release GitHub marks as latest. Don't rename the repository or make it private, or installed apps stop
+Both apps offer the update from then on, and the download links above serve it. Pushing code alone doesn't notify
+anyone. Always upload all four files, keep the tag the page suggests, and don't tick "pre-release": the apps only
+see the release GitHub marks as latest. Don't rename the repository or make it private, or installed apps stop
 finding updates.
 
 **Back up `android/signing/`** somewhere private. Without that key phones refuse updates, and everyone would
 have to uninstall first. Never share or commit it; `.gitignore` keeps it out.
 
-The app includes youtubedl-android and ffmpeg (GPL-3.0). If you give the APK to others, offer them the source too.
+---
+
+The rest is only for running Snipsave as a website, which the apps don't need. Browsers get a full website with the
+downloader at the top; both apps show the plain page. All of them share `web/`, and website-only parts live in
+`web/site.css`, `web/site.js` and `web/site/`.
+
+## Run the website version on a PC
+
+Needs Python 3.10+ (3.12 recommended), ffmpeg 8 or newer, and Node or Deno.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File start.ps1
+```
+
+Add `-Lan` for phones on the same Wi-Fi, or `-Public` for an `https://` address that works anywhere.
+Anyone who has the address can use it.
+
+**Python 3.10 is being dropped by yt-dlp.** Once it is, updates stop and YouTube will break soon after.
+Install Python 3.12, delete `server\.venv`, and run `start.ps1` again.
 
 ## Install the web version on phones
 

@@ -171,4 +171,35 @@ dialog p{margin:10px 0 20px;color:var(--soft)}dialog::backdrop{background:#0009}
 @media(min-width:900px){
 #result{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:44px;align-items:start}
 .stage{position:sticky;top:76px}.controls{margin-top:0}#home h1{margin-top:48px;font-size:54px}}
+
+/* the Windows app: tabs become a sidebar once the window is wide enough */
+.desktop{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.desktop button,.desktop a{user-select:none}
+.desktop .icon:hover,.desktop #tabs button:not([aria-current]):hover{background:var(--card)}
+.desktop .icon{transition:background .12s}
+.desktop #sources>*:hover{background:var(--line)}
+.desktop .shelf .thumb,.desktop .shelf b{transition:opacity .12s}.desktop .shelf button:hover :is(.thumb,b){opacity:.8}
+.desktop .main:not(:disabled):hover{filter:brightness(1.06)}
+@media(min-width:760px){
+.desktop body{--tab:0px;padding-left:212px}
+.desktop #tabs,.desktop [data-view=post] #tabs{display:flex;inset:0 auto 0 0;width:212px;height:auto;flex-direction:column;justify-content:flex-start;gap:4px;padding:84px 14px 0;border:0;border-right:1px solid var(--line)}
+.desktop #tabs button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;height:46px;padding:0 14px;border-radius:14px;font-size:15px}
+.desktop #tabs button[aria-current]{background:var(--tint);color:var(--hottext)}
+.desktop #tabs svg{width:22px;height:22px;padding:0;background:none!important}
+.desktop #tabs em{position:static;margin-left:auto}
+.desktop .brand{position:fixed;left:22px;top:20px;z-index:6}
+.desktop [data-view=post] .brand{font-size:19px}.desktop [data-view=post] .brand svg{display:block}
+.desktop #top{z-index:6;max-width:none;height:64px;padding-inline:28px}
+.desktop body:not([data-view=post]) #top{height:28px;background:none}
+.desktop main{padding-inline:36px}
+.desktop #home h1{margin-top:28px;font-size:48px;max-width:none}
+.desktop #sources{margin:20px 0 24px}
+.desktop #library{max-width:860px}
+.desktop #player video{max-height:62vh}
+.desktop .shelf{flex-wrap:wrap;overflow:visible}
+.desktop .thumb{border-radius:16px}
+.desktop #jobList li{padding:10px 12px;margin-inline:-12px;border-radius:20px}.desktop #jobList li:hover{background:var(--card)}
+.desktop #toast{left:calc(50% + 106px)}
+}
+@media(min-width:760px) and (max-width:1111px){.desktop #result{display:flex;flex-direction:column;align-items:stretch;gap:0;max-width:680px;margin-inline:auto}.desktop .stage{position:static}.desktop .controls{margin-top:20px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
