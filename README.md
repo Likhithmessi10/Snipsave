@@ -6,13 +6,14 @@
 
 **Save any video. Or just the good part.**
 
-A free downloader for YouTube, Instagram, X and more.<br>
+A free, open-source downloader for YouTube, Instagram, X and more.<br>
 Pick the quality, trim the clip, keep the post. No ads, no account, no server.
 
 [![Latest version](https://img.shields.io/github/v/release/Likhithmessi10/Snapsave?style=flat-square&label=version&color=EE3F2B)](https://github.com/Likhithmessi10/Snapsave/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Likhithmessi10/Snapsave/total?style=flat-square&color=2EA44F)](https://github.com/Likhithmessi10/Snapsave/releases)
 [![Stars](https://img.shields.io/github/stars/Likhithmessi10/Snapsave?style=flat-square&color=F5B301)](https://github.com/Likhithmessi10/Snapsave/stargazers)
 [![Issues](https://img.shields.io/github/issues/Likhithmessi10/Snapsave?style=flat-square&color=8957E5)](https://github.com/Likhithmessi10/Snapsave/issues)
+[![License](https://img.shields.io/badge/license-GPL--3.0-0A7EA4?style=flat-square)](LICENSE)
 ![Platforms](https://img.shields.io/badge/runs_on-Windows_%7C_Android-1F6FEB?style=flat-square)
 
 [![Download for Windows](https://img.shields.io/badge/Download_for_Windows-0078D4?style=for-the-badge)](https://github.com/Likhithmessi10/Snapsave/releases/latest/download/Snipsave-Setup.exe)
@@ -144,6 +145,11 @@ Found a bug or have an idea? [Issues](https://github.com/Likhithmessi10/Snapsave
 
 Save only what you own or have permission to keep. Copyright still applies, and downloading may be against a site's terms.
 Snipsave isn't connected to YouTube, Instagram or X.
+
+## License
+
+Snipsave is free software under the [GNU General Public License v3.0](LICENSE). You may use, change and share it. If you
+share a changed version, share its source under the same license.
 
 ## Thanks
 
