@@ -11,5 +11,7 @@ android
 *.apk
 release
 build-release.ps1
+publish-release.ps1
+docs
 desktop
 README.md

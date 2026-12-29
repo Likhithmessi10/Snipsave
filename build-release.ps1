@@ -63,7 +63,8 @@ Write-Host ''
 Write-Host "Snipsave $Version is ready in $release"
 Write-Host ''
 Write-Host '1. Commit and push your code.'
-Write-Host '2. Open this page, drop in all 4 files from the release folder, and press Publish release:'
+Write-Host '2. Publish it:  powershell -ExecutionPolicy Bypass -File publish-release.ps1'
+Write-Host '   Or open this page, drop in all 4 files from the release folder, and press Publish release:'
 Write-Host "   $page"
 Write-Host ''
 Write-Host 'Both apps offer the update after you publish.'

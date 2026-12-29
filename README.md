@@ -1,189 +1,159 @@
+<div align="center">
+
+<img src="docs/images/logo.png" width="104" alt="Snipsave logo">
+
 # Snipsave
 
-Save videos, clips and posts from YouTube, X, Instagram and the other sites yt-dlp supports.
-## Download
+**Save any video. Or just the good part.**
+
+A free downloader for YouTube, Instagram, X and more.<br>
+Pick the quality, trim the clip, keep the post. No ads, no account, no server.
+
+[![Latest version](https://img.shields.io/github/v/release/Likhithmessi10/Snapsave?style=flat-square&label=version&color=EE3F2B)](https://github.com/Likhithmessi10/Snapsave/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Likhithmessi10/Snapsave/total?style=flat-square&color=2EA44F)](https://github.com/Likhithmessi10/Snapsave/releases)
+[![Stars](https://img.shields.io/github/stars/Likhithmessi10/Snapsave?style=flat-square&color=F5B301)](https://github.com/Likhithmessi10/Snapsave/stargazers)
+[![Issues](https://img.shields.io/github/issues/Likhithmessi10/Snapsave?style=flat-square&color=8957E5)](https://github.com/Likhithmessi10/Snapsave/issues)
+![Platforms](https://img.shields.io/badge/runs_on-Windows_%7C_Android-1F6FEB?style=flat-square)
+
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-0078D4?style=for-the-badge)](https://github.com/Likhithmessi10/Snapsave/releases/latest/download/Snipsave-Setup.exe)
+&nbsp;
+[![Download for Android](https://img.shields.io/badge/Download_for_Android-2EA44F?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Likhithmessi10/Snapsave/releases/latest/download/Snipsave.apk)
+
+<sub>Windows 10 or 11 (64-bit) &nbsp;·&nbsp; Android 10 or newer</sub>
+
+<br>
+
+<img src="docs/images/hero.webp" width="900" alt="Snipsave on Windows trimming a YouTube video, next to the Android app">
+
+[Features](#features) · [Install](#install) · [How to use it](#how-to-use-it) · [Questions](#questions) · [Build it](#build-it-yourself)
+
+</div>
+
+## Features
 
 | | |
 |---|---|
-| **Windows 10 or 11** | [Snipsave-Setup.exe](https://github.com/Likhithmessi10/Snapsave/releases/latest/download/Snipsave-Setup.exe) |
-| **Android 10 or newer** | [Snipsave.apk](https://github.com/Likhithmessi10/Snapsave/releases/latest/download/Snipsave.apk) |
+| 🎚️ **Your quality** | Every size the video comes in, up to 4K, with file sizes shown for most |
+| ✂️ **Exact clips** | Drag two handles or type the times, preview, and save only that part |
+| 📸 **Full-size Instagram** | Photos, reels and whole albums at the largest size Instagram offers |
+| 💬 **Keep the post** | Save an X video *inside* its post, or the post itself as an image |
+| 🎵 **MP3** | Take only the sound, from a whole video or a clip |
+| 📚 **Library** | Find, open and share what you saved |
+| 🔄 **Updates itself** | The app tells you when a new version is out and installs it when you agree |
+| 🔒 **Private** | Downloads run on your own device. There is no Snipsave server and no tracking |
 
-Free, no account, no ads. Everything runs on your own device, and the app tells you when a new version is out.
+### What works where
 
-**Windows may say "Windows protected your PC"** because the installer isn't signed by a paid publisher
-certificate. Choose *More info*, then *Run anyway*. If a phone says the app isn't compatible, use
-[this version](https://github.com/Likhithmessi10/Snapsave/releases/latest/download/Snipsave-old-phones.apk).
+![YouTube](https://img.shields.io/badge/YouTube-FF0033?style=for-the-badge&logo=youtube&logoColor=white)
+![Instagram](https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white)
+![X](https://img.shields.io/badge/X-000000?style=for-the-badge&logo=x&logoColor=white)
+![More sites](https://img.shields.io/badge/and_more-6A6871?style=for-the-badge)
 
-| Source | What you can save |
+| | Whole video | Clip | MP3 | Photos | Post with its text |
+|---|:-:|:-:|:-:|:-:|:-:|
+| **YouTube** | ✅ | ✅ | ✅ | | |
+| **Instagram** | ✅ | ✅ | ✅ | ✅ | |
+| **X** | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Other sites** | ✅ | ✅ | ✅ | | |
+
+Many other public video sites work too, through [yt-dlp](https://github.com/yt-dlp/yt-dlp).
+
+## Install
+
+### Windows
+
+1. Download **[Snipsave-Setup.exe](https://github.com/Likhithmessi10/Snapsave/releases/latest/download/Snipsave-Setup.exe)** and open it. It needs no administrator rights.
+2. If Windows says *"Windows protected your PC"*, choose **More info**, then **Run anyway**. This appears because the
+   installer isn't signed with a paid certificate.
+
+### Android
+
+1. Download **[Snipsave.apk](https://github.com/Likhithmessi10/Snapsave/releases/latest/download/Snipsave.apk)** on your phone and open it.
+2. Allow installs from your browser when Android asks.
+
+If your phone says the app isn't compatible, use [the version for older phones](https://github.com/Likhithmessi10/Snapsave/releases/latest/download/Snipsave-old-phones.apk).
+
+## How to use it
+
+1. **Copy** the link of a video or post. On Android you can also tap **Share** and pick Snipsave.
+2. **Paste** it into Snipsave. On Windows, Ctrl+V works anywhere in the window, and you can drop links on it.
+3. **Choose** the quality, trim it if you like, and save.
+
+| | Files are saved in |
 |---|---|
-| YouTube | Whole video at a chosen quality (up to 4K), an exact clip, or MP3 |
-| X | The video, original-size photos, the video inside its post, or the post as an image |
-| Instagram | Reels, photos and albums at the largest size Instagram serves |
-| Other sites | Whole video, clip or MP3 |
+| **Windows** | `Downloads\Snipsave` |
+| **Android** | `Movies`, `Music` or `Pictures`, in a `Snipsave` folder |
 
-## Windows app
+## Questions
 
-Installs for the current user without administrator rights. Files go to `Downloads\Snipsave`. Paste a link with
-Ctrl+V anywhere in the window, or drop one on it. The app looks for new versions when it opens and every few
-hours while it is open; Update downloads the new version, installs it and reopens. The Library is kept.
+<details>
+<summary><b>How do updates work?</b></summary>
 
-It includes Python, yt-dlp, ffmpeg and QuickJS, and shows its page with Microsoft Edge WebView2, which Windows 11
-and nearly all Windows 10 PCs already have. yt-dlp updates itself from PyPI between releases. If something goes
-wrong, look in `%LOCALAPPDATA%\Snipsave\log.txt`.
+Snipsave looks for a new version when you open it. Android also checks once a day in the background, and Windows every few
+hours while the app is open. You see what changed and choose when to update. Your Library stays.
+Android versions before 1.3 can't do this, so install the newest one over them once.
+</details>
 
-The code is in `desktop/`: `Snipsave.cs` is the window, `installer.iss` the installer, `build.py` builds both.
+<details>
+<summary><b>Can it save private posts or stories?</b></summary>
 
-## Android app
+No. Only public posts and videos can be saved.
+</details>
 
-`Snipsave.apk` is a complete app: the download engine runs on the phone, so no PC or server is needed.
-Use `Snipsave-old-phones.apk` only if a phone says the first one isn't compatible. Android 10 or newer.
+<details>
+<summary><b>Why does a 4K file not play?</b></summary>
 
-1. Copy the APK to the phone and open it.
-2. Allow installs from that app (Files, WhatsApp, Drive…) when Android asks.
-3. In YouTube, X or Instagram, tap Share and pick Snipsave, or paste a link.
+Above 1080p, YouTube only offers newer video formats that some players can't open. Choose 1080p, or save a clip: clips are
+converted to a format that plays almost everywhere. On phones, YouTube clips are limited to 1080p.
+</details>
 
-From version 1.3 the app looks for new versions when it opens and once a day in the background. It shows
-what changed and an Update button; the person confirms and Android installs it over the old one, keeping the
-Library. Version 1.2 and older can't do this, so install 1.3 over them by hand once.
+<details>
+<summary><b>Does it contact anyone else?</b></summary>
 
-The Library tab lists the last 60 saved items. Removing one there keeps its file. Private Instagram posts
-and stories can't be saved.
+It talks to the site you paste a link from, to GitHub for new versions, and to PyPI to keep yt-dlp current. Details of X posts
+come from the free service `api.fxtwitter.com`.
+</details>
 
-Files go to Movies, Music or Pictures, in a `Snipsave` folder. The app updates its yt-dlp engine from PyPI
-by itself, at most once a day. YouTube clips are limited to 1080p on phones; whole videos are not.
+<details>
+<summary><b>Is there an iPhone or Mac version?</b></summary>
 
-The apps include ffmpeg (GPL-3.0), and the Android one youtubedl-android (GPL-3.0). If you give the APK to others, offer them the source too.
+Not as an app. You can [run Snipsave as a website](docs/website.md) and open that from any device.
+</details>
 
-## Release an update
+<details>
+<summary><b>Something went wrong. What now?</b></summary>
 
-One script builds both apps. It needs Windows, Android Studio, the Python environment that `start.ps1` creates,
-and `android/signing/`.
+[Open an issue](https://github.com/Likhithmessi10/Snapsave/issues) with the link you tried and the message you saw. On Windows, the log is in
+`%LOCALAPPDATA%\Snipsave\log.txt`.
+</details>
 
-1. Fix the bug, then build the next version. The notes are what users will read:
+## Build it yourself
 
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File build-release.ps1 -Version 1.5 -Notes "Fixed Instagram albums"
-   ```
-2. Commit and push the code.
-3. Open the link the script prints, drop in all four files from the `release` folder
-   (`Snipsave-Setup.exe`, `Snipsave.apk`, `Snipsave-old-phones.apk`, `update.json`) and press **Publish release**.
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+![C#](https://img.shields.io/badge/C%23-512BD4?style=flat-square)
+![Java](https://img.shields.io/badge/Java-E76F00?style=flat-square)
+![FFmpeg](https://img.shields.io/badge/FFmpeg-007808?style=flat-square&logo=ffmpeg&logoColor=white)
 
-Both apps offer the update from then on, and the download links above serve it. Pushing code alone doesn't notify
-anyone. Always upload all four files, keep the tag the page suggests, and don't tick "pre-release": the apps only
-see the release GitHub marks as latest. Don't rename the repository or make it private, or installed apps stop
-finding updates.
+- [Building and releasing the apps](docs/releasing.md)
+- [Running Snipsave as a website](docs/website.md)
 
-**Back up `android/signing/`** somewhere private. Without that key phones refuse updates, and everyone would
-have to uninstall first. Never share or commit it; `.gitignore` keeps it out.
+Found a bug or have an idea? [Issues](https://github.com/Likhithmessi10/Snapsave/issues) and pull requests are welcome.
 
----
+## Please use it fairly
 
-The rest is only for running Snipsave as a website, which the apps don't need. Browsers get a full website with the
-downloader at the top; both apps show the plain page. All of them share `web/`, and website-only parts live in
-`web/site.css`, `web/site.js` and `web/site/`.
+Save only what you own or have permission to keep. Copyright still applies, and downloading may be against a site's terms.
+Snipsave isn't connected to YouTube, Instagram or X.
 
-## Run the website version on a PC
+## Thanks
 
-Needs Python 3.10+ (3.12 recommended), ffmpeg 8 or newer, and Node or Deno.
+Built on [yt-dlp](https://github.com/yt-dlp/yt-dlp), [FFmpeg](https://ffmpeg.org), [QuickJS-ng](https://github.com/quickjs-ng/quickjs) and
+[youtubedl-android](https://github.com/JunkFood02/youtubedl-android). The apps include FFmpeg and youtubedl-android, which are under
+the GPL-3.0 license. The film in the pictures is [Big Buck Bunny](https://peach.blender.org), © Blender Foundation, CC BY 3.0.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File start.ps1
-```
+<div align="center">
+<br>
 
-Add `-Lan` for phones on the same Wi-Fi, or `-Public` for an `https://` address that works anywhere.
-Anyone who has the address can use it.
+**If Snipsave is useful to you, a ⭐ helps others find it.**
 
-**Python 3.10 is being dropped by yt-dlp.** Once it is, updates stop and YouTube will break soon after.
-Install Python 3.12, delete `server\.venv`, and run `start.ps1` again.
-
-## Install the web version on phones
-
-Installing needs an `https://` address (`-Public`, or Tailscale below).
-
-- **Android:** open the address in Chrome and tap *Install app*. Snipsave then also appears in the
-  Share menu of YouTube, X and Instagram.
-- **iPhone:** open it in Safari, tap Share, then *Add to Home Screen*. Finished videos
-  download to the Files app; open one and tap Share to put it in Photos.
-
-A store app isn't a free option: Apple charges a yearly developer fee, and both stores reject
-YouTube downloaders.
-
-## Deploy the website
-
-The website and the download engine run together in one container, so the host must run Docker.
-
-1. Push this folder to GitHub. `.gitignore` leaves out the signing key, cookies and the APKs.
-2. On your host, create a web service from that repository and choose Docker. Nothing else needs building.
-3. No settings are needed. Anyone who opens the site can download.
-4. Open `/api/health` on your address. It should answer `{"ok":true}`.
-5. Try one YouTube link. If it is refused, the host is blocked: see the table below.
-
-The Android section appears by itself once a release is published, and always offers the newest one.
-
-### Nothing is stored
-
-The server passes each file on to the visitor while it arrives, so it needs no disk space and keeps no copies.
-YouTube's separate picture and sound are joined on the way through. Traffic counts twice, once in and once
-out, so check your host's monthly allowance: one hour at 1080p is roughly 1 to 2 GB each way. Clips and
-videos inside posts also use the processor while they run.
-
-## Free hosting
-
-YouTube blocks most cloud servers ("confirm you're not a bot") and accepts home connections, so where
-the server runs matters more than which company hosts it.
-
-| Option | Cost | YouTube | Notes |
-|---|---|---|---|
-| **Your PC + Tailscale Funnel** (recommended) | Free | Works | Address never changes. PC must be on. |
-| Your PC + `start.ps1 -Public` | Free | Works | No account. Address changes on every start. |
-| Oracle Cloud Always Free | Free, card needed | Usually blocked | Always on. Use the Dockerfile. |
-| Render free plan | Free | Usually blocked | Sleeps after 15 min, small monthly bandwidth. Use the Dockerfile. |
-
-Static hosts (Vercel, Netlify, GitHub Pages) can't run this: it needs ffmpeg and long downloads.
-
-### Tailscale Funnel
-
-1. Install Tailscale and sign in.
-2. Run `start.ps1`.
-3. In a second window run `tailscale funnel 8000`. It prints your permanent `https://….ts.net` address.
-
-### Docker
-
-```
-docker build -t snipsave .
-docker run -p 8000:8000 snipsave
-```
-
-
-## Private posts
-
-Some Instagram, X and Vimeo links need a signed-in account. Export that site's cookies to a
-`cookies.txt` file and set `COOKIES_FILE` to its path before starting. This covers videos handled by
-yt-dlp, not private Instagram photos. Cookies are as good as a password: never share the file, and prefer
-a spare account, since sites may restrict accounts used this way.
-
-## Settings (environment variables)
-
-| Name | Default | Meaning |
-|---|---|---|
-| `COOKIES_FILE` | none | Cookies for signed-in downloads |
-| `MAX_DOWNLOADS` | 8 | Downloads the whole site runs at once |
-| `PER_VISITOR` | 3 | Downloads one visitor can run at once |
-
-## Tests
-
-```
-cd server
-.venv\Scripts\python -m pip install -r requirements-dev.txt
-.venv\Scripts\python -m pytest            # offline
-.venv\Scripts\python tests\live_check.py  # real downloads; start the server first
-```
-
-## Good to know
-
-- Clips are re-encoded to H.264 so they start and end exactly where you chose and play everywhere.
-- Above 1080p YouTube only offers VP9/AV1. Those files may not play in iPhone Photos.
-- X post details come from the free third-party service `api.fxtwitter.com`. If it is down, only the
-  plain video can be saved. Quoted posts aren't drawn in the post image.
-- Downloading may break a site's terms, and copyright still applies. Save only what you own or have
-  permission to keep. An open public site can receive takedown requests, and some hosts forbid downloaders.
+</div>
