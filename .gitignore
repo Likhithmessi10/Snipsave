@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+.pytest_cache/
+server/data/
+cookies*.txt
+.env
+access-code.txt
+android/signing/
+android/build/
+android/app/build/
+android/.gradle/
+android/local.properties
+android/app/src/main/assets/engine.*
+# The apps go in GitHub releases, not in the code.
+*.apk
+/release/
+*.jks
+*.keystore
+.claude/

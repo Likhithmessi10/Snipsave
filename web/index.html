@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Snipsave</title>
+<meta name="description" content="Save videos, clips and posts from YouTube, X, Instagram and more.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0f12" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Snipsave">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/site.css">
+<meta property="og:title" content="Snipsave: save any video, or just the good part">
+<meta property="og:description" content="Paste a link from YouTube, Instagram or X. Choose the quality, trim it, keep it.">
+<script>
+// Browsers get the full website; the Android app and installed copies get the plain app.
+if (!window.SnipsaveNative && !matchMedia('(display-mode: standalone)').matches && !navigator.standalone) document.documentElement.classList.add('site');
+</script>
+</head>
+<body data-view="home">
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-mark" viewBox="0 0 24 24"><path d="M5.6 5h12.8c1.3 0 2 1.5 1.2 2.5l-6.4 7.8a1.6 1.6 0 0 1-2.4 0L4.4 7.5C3.6 6.5 4.3 5 5.6 5z" fill="currentColor"/><path d="M6 20h12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4V15h-5v5.5h-4A1.5 1.5 0 0 1 4 19z"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="13" rx="3"/><path d="M6.5 4h11M10.5 11.5v5l4-2.5z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7L12 7M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7L12 17"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m-5-4.5 5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4m-4 3.5L12 3.5l4 4M7 11H6a2 2 0 0 0-2 2v5.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V13a2 2 0 0 0-2-2h-1"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="m10.5 9.5 4 2.5-4 2.5z"/></symbol>
+  <symbol id="i-post" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 7.5h8M8 11h8v6H8z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="9.5" r="1.5"/><path d="m4 17 5-4 3.5 3 3-2.5 5 4"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+  <symbol id="b-youtube" viewBox="0 0 48 48"><rect x="4" y="10" width="40" height="28" rx="8" fill="#ff0033"/><path d="m20 17.5 11.5 6.5L20 30.5z" fill="#fff"/></symbol>
+  <symbol id="b-instagram" viewBox="0 0 48 48"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#ffb13d"/><stop offset=".5" stop-color="#f1306d"/><stop offset="1" stop-color="#8a3ac8"/></linearGradient></defs><rect x="7" y="7" width="34" height="34" rx="10" fill="url(#ig)"/><rect x="13.5" y="13.5" width="21" height="21" rx="6.5" fill="none" stroke="#fff" stroke-width="2.8"/><circle cx="24" cy="24" r="5" fill="none" stroke="#fff" stroke-width="2.8"/><circle cx="30.2" cy="17.8" r="1.6" fill="#fff"/></symbol>
+  <symbol id="b-twitter" viewBox="0 0 48 48"><path d="M9 9h9l8.3 11.5L36 9h4L28.2 23.2 41 39h-9l-9-12.2L12.5 39h-4l12.7-15z" fill="currentColor"/></symbol>
+  <symbol id="b-other" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="3"><circle cx="24" cy="24" r="16"/><path d="M8 24h32M24 8c-10 10-10 22 0 32M24 8c10 10 10 22 0 32"/></g></symbol>
+</svg>
+
+<header id="top">
+  <button id="back" class="icon" type="button" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+  <button class="brand" type="button" data-go="home" aria-label="Snipsave home"><svg><use href="#i-mark"/></svg><span>Snipsave</span></button>
+  <nav class="links only" aria-label="Sections"><a href="#features">Features</a><a href="#android" data-apk>Android app</a><a href="#questions">Questions</a></nav>
+  <a class="pill only" href="#android" data-apk>Get the app</a>
+  <button id="install" class="pill" type="button" hidden>Install app</button>
+</header>
+
+<main>
+  <section id="home" aria-labelledby="hello">
+    <div id="intro">
+      <section id="update" aria-labelledby="updateTitle" hidden>
+        <span class="step hot"><svg><use href="#i-down"/></svg></span>
+        <div><h2 id="updateTitle"></h2><p id="updateNotes"></p></div>
+        <p id="updateProblem" role="alert" hidden></p>
+        <div class="row"><button id="updateLater" class="text" type="button">Later</button><button id="updateNow" class="pill" type="button">Update</button></div>
+        <progress id="updateBar" max="100" value="0" aria-label="Downloading the update" hidden></progress>
+      </section>
+      <h1 id="hello"><span class="plain">What do you want to save?</span><span class="only"><span>Save any video.</span> <span>Or just the good part.</span></span></h1>
+      <p class="lead only">Paste a link from YouTube, Instagram or X. Choose the quality, trim it, keep it.</p>
+      <form id="form" autocomplete="off">
+        <div class="entry">
+          <svg><use href="#i-link"/></svg>
+          <input id="url" type="text" inputmode="url" enterkeyhint="go" placeholder="Paste a link" aria-label="Link to a video or post" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+          <button id="clear" class="icon" type="button" aria-label="Clear the link" hidden><svg><use href="#i-x"/></svg></button>
+          <button id="paste" class="pill" type="button">Paste</button>
+        </div>
+        <p id="problem" role="alert" hidden></p>
+        <button id="go" class="main" type="submit">Continue</button>
+      </form>
+      <div id="sources"></div>
+      <section id="recent" hidden>
+        <div class="row"><h2>Recent</h2><button class="text" type="button" data-go="library">See all</button></div>
+        <ul id="recentList" class="shelf"></ul>
+      </section>
+      <section id="tip">
+        <h2 id="tipTitle">The quick way</h2>
+        <ol>
+          <li><span class="step"><svg><use href="#i-video"/></svg></span><span>Open a video or post</span></li>
+          <li><span class="step"><svg><use href="#i-share"/></svg></span><span id="tipShare">Tap Share, then Copy link</span></li>
+          <li><span class="step hot"><svg><use href="#i-mark"/></svg></span><span id="tipPick">Paste it here</span></li>
+        </ol>
+      </section>
+    </div>
+    <div class="only" id="tour">
+      <div class="demo">
+        <div class="film" id="film">
+          <div class="dim left"></div><div class="dim right"></div>
+          <div class="cut"></div>
+          <input type="range" id="demoStart" min="0" max="1000" value="300" aria-label="Sample clip start">
+          <input type="range" id="demoEnd" min="0" max="1000" value="700" aria-label="Sample clip end">
+        </div>
+        <p class="hint"><span>Drag the handles. Cutting a real clip works the same way.</span><output id="demoTime"></output></p>
+      </div>
+
+      <section class="wrap" id="features">
+        <div class="split">
+          <div class="say"><h2>Pick your quality</h2><p>See every size a video comes in, from a quick 144p to full 4K, with the file size next to it. Or take only the sound as an MP3.</p></div>
+          <figure class="bands"><img src="/site/quality.webp" width="1200" height="900" loading="lazy" alt="The same close-up of a film frame at three qualities, from blocky to razor sharp"><figcaption><span>144p</span><span>480p</span><span>4K</span></figcaption></figure>
+        </div>
+        <div class="split flip">
+          <div class="say"><h2>Keep the post, not only the video</h2><p>Save an X video inside its post, with the words, name and date around it. It plays anywhere as one normal video file.</p></div>
+          <div class="post" id="samplePost"></div>
+        </div>
+      </section>
+
+      <section class="wrap works">
+        <h2>What you can save</h2>
+        <dl>
+          <div><dt><svg><use href="#b-youtube"/></svg>YouTube</dt><dd>Whole videos up to 4K, clips cut exactly where you choose, and MP3</dd></div>
+          <div><dt><svg><use href="#b-instagram"/></svg>Instagram</dt><dd>Photos, reels and whole albums, at the largest size Instagram offers</dd></div>
+          <div><dt><svg><use href="#b-twitter"/></svg>X</dt><dd>Videos, original photos, the video inside its post, or the post as a picture</dd></div>
+          <div><dt><svg><use href="#b-other"/></svg>Other sites</dt><dd>Many other public video pages work too. Paste the link and see</dd></div>
+        </dl>
+      </section>
+
+      <section class="app" id="android" data-apk>
+        <div class="wrap">
+          <div class="say">
+            <h2>Better on your phone</h2>
+            <p>The Android app does all the work on your phone. Tap Share in YouTube, Instagram or X, pick Snipsave, and the file lands in your gallery.</p>
+            <a class="get" id="getApp" href="/download/snipsave.apk" download><svg><use href="#i-down"/></svg><span>Download for Android<small id="appSize"></small></span></a>
+            <ol>
+              <li>Open the downloaded file on your phone.</li>
+              <li>Allow the install when Android asks. It asks because the app isn't from the Play Store.</li>
+              <li>Share a video to Snipsave.</li>
+            </ol>
+            <p class="fine">Needs Android 10 or newer. <a id="oldApp" href="/download/snipsave-old-phones.apk" download>Phone says it isn't compatible? Try this version.</a></p>
+          </div>
+          <div class="phones" aria-hidden="true"><img src="/site/phone-trim.webp" width="780" height="1688" loading="lazy" alt=""><img src="/site/phone-home.webp" width="780" height="1688" loading="lazy" alt=""></div>
+        </div>
+      </section>
+
+      <section class="wrap asks" id="questions">
+        <h2>Questions</h2>
+        <div>
+          <details><summary>Does it work on iPhone?</summary><p>Yes, in the browser. Open this site in Safari, tap Share, then Add to Home Screen, and it opens like an app. Files go to your Downloads folder in the Files app. Open one there and tap Share to put it in Photos.</p></details>
+          <details><summary>Where do my files go?</summary><p>On a computer they go to your Downloads folder. The Android app puts them in Movies, Music or Pictures, in a folder called Snipsave. This website keeps no copies: files pass straight through to you.</p></details>
+          <details><summary>Can I save private posts or stories?</summary><p>No. Snipsave only sees what anyone can see without signing in.</p></details>
+          <details><summary>Why did YouTube refuse my link?</summary><p>YouTube sometimes blocks websites that download for many people. Try again in a few minutes.<span data-apk> The Android app avoids most of this, because it uses your own connection.</span></p></details>
+          <details><summary>Am I allowed to save any video?</summary><p>Save your own work, or things you have permission to keep. Copyright still applies, and some sites' terms don't allow downloading.</p></details>
+        </div>
+      </section>
+
+      <footer class="wrap">
+        <div class="brand"><svg><use href="#i-mark"/></svg><span>Snipsave</span></div>
+        <p>Not connected with YouTube, Instagram or X. Film pictures: Big Buck Bunny, © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener" target="_blank">CC BY 3.0</a>.</p>
+      </footer>
+    </div>
+  </section>
+
+  <section id="post" hidden>
+    <div id="loading" aria-live="polite"><div class="ghost tall"></div><div class="ghost"></div><div class="ghost short"></div><span class="hush">Reading the link</span></div>
+    <div id="result" hidden>
+      <div class="stage">
+        <div id="player"></div>
+        <div id="strip" role="group" aria-label="Items in this post" hidden></div>
+      </div>
+      <div class="controls">
+        <div class="heading">
+          <svg id="badge"><use href="#b-other"/></svg>
+          <div><h1 id="title"></h1><p id="byline"></p></div>
+        </div>
+        <fieldset id="kinds"><legend>Save as</legend><div id="kindList" class="kinds"></div></fieldset>
+        <fieldset id="trimBox">
+          <label class="switch"><span><b>Trim to a clip</b><small>Save only the part you want</small></span><input type="checkbox" id="clip" role="switch"><i></i></label>
+          <div id="trim" hidden>
+            <div class="track" id="track">
+              <div class="window" id="range"></div><div class="head" id="head"></div>
+              <input type="range" id="startRange" aria-label="Clip start" min="0" step="0.1">
+              <input type="range" id="endRange" aria-label="Clip end" min="0" step="0.1">
+            </div>
+            <div class="times">
+              <div><label for="start">Start</label><input id="start" inputmode="text" autocomplete="off"><button type="button" class="text" id="markStart">Set to now</button></div>
+              <div class="mid"><output id="clipLength"></output><button type="button" class="pill" id="preview"><svg><use href="#i-play"/></svg>Play</button></div>
+              <div><label for="end">End</label><input id="end" inputmode="text" autocomplete="off"><button type="button" class="text" id="markEnd">Set to now</button></div>
+            </div>
+          </div>
+        </fieldset>
+        <fieldset id="qualityBox"><legend>Quality</legend><div id="qualities" class="qualities"></div><p id="codecNote" class="note" hidden></p></fieldset>
+        <div class="dock">
+          <button id="album" class="main" type="button" hidden></button>
+          <button id="download" class="main" type="button"><i id="fill"></i><span id="downloadText">Download</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="library" hidden>
+    <h1>Library</h1>
+    <ul id="jobList"></ul>
+    <div id="nothing"><svg><use href="#i-library"/></svg><h2>Nothing saved yet</h2><p>Videos, clips and photos you save will show up here.</p><button class="pill" type="button" data-go="home">Save something</button></div>
+  </section>
+</main>
+
+<nav id="tabs" aria-label="Main">
+  <button type="button" data-go="home" aria-current="page"><svg><use href="#i-home"/></svg><span>Home</span></button>
+  <button type="button" data-go="library"><svg><use href="#i-library"/></svg><span>Library</span><em id="count" hidden></em></button>
+</nav>
+<div id="toast" role="status" aria-live="assertive"></div>
+<dialog id="iosHelp"><h2>Add to your Home Screen</h2><p>In Safari, tap the Share button, then <b>Add to Home Screen</b>. Snipsave then opens like any other app.</p><form method="dialog"><button class="main">Got it</button></form></dialog>
+<script type="module" src="/app.js"></script>
+<script type="module" src="/site.js"></script>
+</body>
+</html>

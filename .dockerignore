@@ -1,0 +1,14 @@
+server/.venv
+server/data
+**/__pycache__
+**/.pytest_cache
+.claude
+.git
+access-code.txt
+cookies*.txt
+.env
+android
+*.apk
+release
+build-apk.ps1
+README.md
