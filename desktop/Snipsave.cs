@@ -151,11 +151,16 @@ sealed class Release {
     public string Version, Notes, Url, Sha256;
     public long Size;
 
+    // GitHub's files come from several servers, and some connections can't reach them all. Windows needs 21 seconds
+    // to give up on one and try the next, so anything shorter would never get past the first.
+    const int Patience = 100000;
+
     /// <summary>The newest published version if it is newer than this one, else null.</summary>
     public static Release Find() {
         var request = (HttpWebRequest)WebRequest.Create(Build.UpdateUrl);
         request.UserAgent = "Snipsave";
-        request.Timeout = request.ReadWriteTimeout = 20000;
+        request.Timeout = Patience;
+        request.ReadWriteTimeout = 30000;
         request.CachePolicy = new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
         string text;
         try {
@@ -184,7 +189,8 @@ sealed class Release {
         string target = Path.Combine(folder, "Snipsave-Setup.exe");
         var request = (HttpWebRequest)WebRequest.Create(Url);
         request.UserAgent = "Snipsave";
-        request.Timeout = request.ReadWriteTimeout = 30000;
+        request.Timeout = Patience;
+        request.ReadWriteTimeout = 30000;
         using (var hash = SHA256.Create()) {
             using (var answer = request.GetResponse())
             using (var source = answer.GetResponseStream())
