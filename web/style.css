@@ -55,12 +55,13 @@ html:not(.site) .only{display:none!important}
 .entry input::placeholder{color:var(--soft);opacity:1}
 .entry .icon{margin-right:-6px;color:var(--soft)}
 #form .main{margin-top:12px}
-#update{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 14px;margin:8px 0 4px;padding:16px;border-radius:22px;background:var(--card)}
+#update,#nudge{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 14px;margin:8px 0 4px;padding:16px;border-radius:22px;background:var(--card)}
 #update p{color:var(--soft);font-size:15px;white-space:pre-line}#update #updateProblem{color:var(--hottext)}
 #update>p,#update .row,#update progress{grid-column:1/-1}#update .row{justify-content:flex-end;gap:18px}
 #update .pill{background:var(--hot);color:#fff;font-variant-numeric:tabular-nums}
 #update progress{appearance:none;width:100%;height:6px;margin-top:8px;border:0;border-radius:3px;overflow:hidden;background:var(--line)}
 #update progress::-webkit-progress-bar{background:var(--line)}#update progress::-webkit-progress-value{background:var(--hot)}
+#nudge{margin:0 0 28px}#nudge p{color:var(--soft);font-size:15px}#nudge .row{grid-column:1/-1;justify-content:flex-end;gap:18px}#nudge .pill{background:var(--hot);color:#fff}
 #problem{margin-top:12px;padding:13px 16px;border-radius:16px;background:var(--tint);color:var(--hottext);font-weight:550}
 #sources{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:28px 0 32px}
 #sources>*{display:grid;justify-items:center;gap:6px;padding:14px 4px 11px;border-radius:20px;background:var(--card);font-size:13px;font-weight:600}
@@ -110,7 +111,7 @@ legend{font-weight:700;margin-bottom:11px}
 .qualities input:checked+span small{color:inherit}
 input:focus-visible+span,.switch input:focus-visible+i{outline:3px solid var(--hot);outline-offset:2px}
 .note{margin-top:11px;font-size:14px;color:var(--soft)}
-#trimBox{border-radius:22px;background:var(--card);padding:4px 18px}
+#trimBox,.panel{border-radius:22px;background:var(--card);padding:4px 18px}
 .switch{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:68px}
 .switch small{display:block;color:var(--soft);font-size:14px}
 .switch i{flex:none;position:relative;width:52px;height:32px;border-radius:16px;background:var(--soft);opacity:.55;transition:.18s}
@@ -160,6 +161,26 @@ progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress
 #nothing{display:grid;justify-items:center;gap:8px;text-align:center;padding:16vh 20px}
 #nothing>svg{width:84px;height:84px;padding:22px;border-radius:28px;background:var(--tint);color:var(--hottext);margin-bottom:10px}
 #nothing p{color:var(--soft);max-width:18em;margin-bottom:10px}
+
+/* settings */
+#settings{max-width:720px;margin-inline:auto}
+#settings h1{margin:14px 0 22px}#settings h2{margin:28px 0 10px}
+#settings>.note{margin:-4px 0 12px;font-size:15px}
+.panel .switch{padding-block:12px}.panel .switch+.switch,.panel p+.switch{border-top:1px solid var(--line)}
+#watchProblem{padding-bottom:14px;color:var(--hottext);font-size:15px;font-weight:550}
+#rules{display:grid;gap:10px}
+#rules details{border-radius:22px;background:var(--card)}
+#rules summary{display:flex;align-items:center;gap:14px;min-height:72px;padding:10px 18px;border-radius:22px;cursor:pointer;list-style:none}
+#rules summary::-webkit-details-marker{display:none}
+#rules summary svg:first-child{width:36px;height:36px;stroke:none}
+#rules summary svg:last-child{margin-left:auto;width:20px;height:20px;color:var(--soft);transform:rotate(-90deg);transition:transform .15s}
+#rules details[open] summary svg:last-child{transform:rotate(90deg)}
+#rules small{display:block;color:var(--soft);font-size:14px}
+#rules details>div{padding:4px 14px 14px}#rules .kinds span,#rules .qualities span{background:var(--raise)}
+#rules .kinds{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+#rules #rule-twitter .kinds{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
+#rules .qualities{grid-template-columns:repeat(auto-fit,minmax(68px,1fr))}#rules .qualities span{min-height:48px;padding:6px;text-align:center;font-size:15px}
+#rules input:checked+span{background:var(--tint)}
 
 #toast{overflow-wrap:anywhere;position:fixed;left:50%;bottom:calc(var(--tab) + 16px);z-index:9;width:max-content;max-width:min(420px,calc(100vw - 40px));padding:13px 18px;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:600;box-shadow:var(--shadow);opacity:0;visibility:hidden;transform:translate(-50%,12px);transition:.2s}
 #toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}

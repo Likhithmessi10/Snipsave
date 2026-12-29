@@ -1,0 +1,27 @@
+/* The small card shown over other apps after a link is copied. The app sizes its window to fit #card. */
+.quick,.quick body{background:transparent;min-height:0;overflow:hidden}
+.quick main{padding:14px;max-width:none;border-radius:26px;background:var(--bg);border:1px solid var(--line)}
+.quick.desktop,.quick.desktop body{background:var(--bg)}
+.quick.desktop main{border:0;border-radius:0}
+.top{display:grid;grid-template-columns:52px 1fr 40px;align-items:center;gap:12px}
+#picture{display:grid;place-items:center;width:52px;height:52px;border-radius:15px;background:var(--card) center/cover;color:var(--ink)}
+#picture svg{width:34px;height:34px;stroke:none}
+#picture.brandy{background:var(--hot);color:#fff}
+.quick h1{font-size:16px;line-height:1.25;font-weight:700;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-wrap:wrap}
+#line{margin-top:2px;font-size:14px;line-height:1.35;color:var(--soft);font-variant-numeric:tabular-nums}
+#line.bad{color:var(--hottext)}
+#close{width:40px;height:44px;color:var(--soft)}
+#bar{display:block;margin-top:12px}
+#bar:indeterminate{background:linear-gradient(90deg,var(--line) 30%,var(--hot) 50%,var(--line) 70%) 0/300% 100%;animation:shine 1.3s linear infinite}
+#bar:indeterminate::-webkit-progress-bar{background:none}
+#ask{display:grid;gap:10px;margin-top:14px}
+.quick .kinds{gap:8px}.quick .kinds span{height:100%;min-height:64px;font-size:13px;border-radius:16px}
+.quick .qualities{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}
+.quick .qualities::-webkit-scrollbar{display:none}
+.quick .qualities label{flex:1 0 74px}.quick .qualities span{min-height:52px;padding:6px 8px;border-radius:15px;font-size:15px;text-align:center}
+.quick .qualities small{font-size:12px}
+.quick .switch{min-height:48px;padding-inline:4px}.quick .switch b{font-size:15px;font-weight:600}
+.buttons{display:flex;gap:10px;margin-top:12px}.buttons:empty{display:none}
+.buttons .main{min-height:50px;border-radius:16px;font-size:16px}
+.buttons .main{flex:1 1 auto;width:auto}.buttons .plain{flex:none;padding-inline:16px;background:var(--card);color:var(--ink);white-space:nowrap}
+.quick.desktop button:hover{filter:brightness(.96)}

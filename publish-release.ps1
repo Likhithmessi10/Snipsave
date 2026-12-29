@@ -3,7 +3,7 @@
     The first run fetches GitHub's command-line tool and asks you to sign in.  #>
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
-$repo = 'Likhithmessi10/Snapsave'
+$repo = 'Likhithmessi10/Snipsave'
 $release = Join-Path $root 'release'
 
 $gh = (Get-Command gh -ErrorAction SilentlyContinue).Source

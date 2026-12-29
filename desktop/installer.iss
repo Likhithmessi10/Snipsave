@@ -4,7 +4,7 @@ AppId={{6E0B4C1B-52B0-4C53-9B5C-2D7C0D5A3F41}
 AppName=Snipsave
 AppVersion={#Version}
 AppVerName=Snipsave {#Version}
-AppPublisherURL=https://github.com/Likhithmessi10/Snapsave
+AppPublisherURL=https://github.com/Likhithmessi10/Snipsave
 VersionInfoVersion={#Version}
 DefaultDirName={localappdata}\Programs\Snipsave
 ; Installs for this person only, so Windows never asks for an administrator.
@@ -42,6 +42,10 @@ Name: "{userdesktop}\Snipsave"; Filename: "{app}\Snipsave.exe"; AppUserModelID: 
 Filename: "{app}\Snipsave.exe"; Description: "Open Snipsave"; Flags: nowait postinstall skipifsilent
 ; An update runs silently and brings the app straight back.
 Filename: "{app}\Snipsave.exe"; Flags: nowait; Check: WizardSilent
+
+[Registry]
+; The app adds this itself when asked to start with Windows; uninstalling takes it away.
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "Snipsave"; Flags: uninsdeletevalue dontcreatekey
 
 [UninstallDelete]
 ; Saved videos in Downloads\Snipsave are left alone.

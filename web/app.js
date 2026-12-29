@@ -1,14 +1,10 @@
 import { parseTime, formatTime } from './time.js';
 import { Player } from './player.js';
-import { drawCard } from './card.js';
+import { $, native, desktop, phone, tell, icon, make, mb, api, options, mediaOf, kindsOf, usualQuality, postCard, jobBody, postImage, saveImage,
+  smallPicture, progressText, saveFailed, SITES, RULES, hasQuality, ruleFor, setRule, ruleText } from './common.js';
 
-const $ = id => document.getElementById(id);
 const player = new Player($('player'));
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-// Inside the Android and Windows apps, a native channel saves the files.
-const native = window.SnipsaveNative;
-const desktop = Boolean(native?.desktop), phone = native && !desktop;
-const tell = (action, data = {}) => native.postMessage(JSON.stringify({ action, ...data }));
 
 let post = null;                       // what the server said about the link
 let thumbs = [];                       // small pictures of its items, kept for the library
@@ -17,30 +13,7 @@ let fetching = 0;
 let current = null;                    // the download the main button is showing
 const jobs = new Map();
 
-const icon = (name, prefix = 'i') => {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-  use.setAttribute('href', `#${prefix}-${name}`); svg.setAttribute('aria-hidden', 'true'); svg.append(use);
-  return svg;
-};
-const make = (tag, props = {}, ...children) => { const node = Object.assign(document.createElement(tag), props); node.append(...children); return node; };
-
-// ------------------------------------------------------------------- server
-
-async function api(path, options = {}) {
-  let response;
-  try {
-    response = await fetch(path, options.body ? { ...options, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(options.body) } : options);
-  } catch { throw new Error(native ? 'Snipsave lost its connection. Close the app and open it again.' : "Can't reach the server. Check that it is running."); }
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const detail = typeof data.detail === 'string' ? data.detail : 'That request was rejected. Try again.';
-    throw Object.assign(new Error(detail), { status: response.status });
-  }
-  return data;
-}
-
-const media = (what, item) => `/api/media/${post.id}/${what}${item === undefined ? '' : `?item=${item}`}`;
-const mb = bytes => bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : bytes >= 1e6 ? `${Math.round(bytes / 1e6)} MB` : `${Math.max(1, Math.round(bytes / 1e3))} KB`;
+const media = (what, item) => mediaOf(post, what, item);
 
 let toastTimer;
 function toast(text) {
@@ -57,12 +30,13 @@ function show(next, { push = true } = {}) {
   if (next === view) return;
   view = next;
   document.body.dataset.view = next;
-  for (const id of ['home', 'post', 'library']) $(id).hidden = id !== next;
+  for (const id of ['home', 'post', 'library', 'settings']) $(id).hidden = id !== next;
   for (const tab of document.querySelectorAll('#tabs button')) tab.toggleAttribute('aria-current', tab.dataset.go === next);
   scrollTo(0, 0);
   if (!native && push) history.pushState({ view: next }, '');
   if (next === 'library') { seen(); renderLibrary(); }
   if (next === 'home') renderRecent();
+  if (next === 'settings') renderSettings();
 }
 function back() { show('home'); }
 for (const button of document.querySelectorAll('[data-go]')) button.onclick = () => show(button.dataset.go);
@@ -114,16 +88,9 @@ function showPost() {
   selectItem(0);
 }
 
-/** A 144px square data URL, small enough to remember. */
-function shrink(source, into, index) {
-  const image = new Image();
-  image.onload = () => {
-    const side = Math.min(image.naturalWidth, image.naturalHeight), canvas = make('canvas', { width: 144, height: 144 });
-    canvas.getContext('2d').drawImage(image, (image.naturalWidth - side) / 2, (image.naturalHeight - side) / 2, side, side, 0, 0, 144, 144);
-    into[index] = canvas.toDataURL('image/jpeg', .72);
-    for (const job of jobs.values()) if (!job.thumb && job.from === into && job.item === index) { job.thumb = into[index]; renderJob(job, true); remember(); }
-  };
-  image.src = source;
+async function shrink(source, into, index) {
+  into[index] = await smallPicture(source);
+  for (const job of jobs.values()) if (!job.thumb && job.from === into && job.item === index) { job.thumb = into[index]; renderJob(job, true); remember(); }
 }
 
 const NAMES = { 4320: '8K', 2160: '4K Ultra HD', 1440: 'Quad HD', 1080: 'Full HD', 720: 'HD' };
@@ -131,17 +98,10 @@ function selectItem(index) {
   const item = post.items[index];
   [...$('strip').children].forEach((b, i) => b.setAttribute('aria-pressed', i === index));
   $('strip').children[index]?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  const kinds = [];
-  if (item?.type === 'video') kinds.push(['video', 'Video', 'video']);
-  if (item?.type === 'image') kinds.push(['image', 'Photo', 'image']);
-  if (post.tweet && item?.type === 'video') kinds.push(['tweet_video', 'Video in post', 'post']);
-  if (post.tweet) kinds.push(['tweet_image', item?.type === 'video' ? 'Post image' : 'Whole post', 'post']);
-  if (item && item.type !== 'image') kinds.push(['audio', 'MP3', 'music']);
-  if (kinds.length > 3) kinds[2][2] = 'image';
+  const kinds = kindsOf(post, item);
   const duration = item?.duration || 0;
   const start = post.start_at && post.start_at < duration ? post.start_at : 0;
-  // YouTube's 1440p and 4K are huge and harder to play, so they are a choice rather than the default.
-  const quality = (post.youtube_id && item?.qualities?.find(q => q.h264)) || item?.qualities?.[0];
+  const quality = usualQuality(post, item);
   choice = { item: index, kind: kinds[0][0], height: quality?.height ?? null, clip: false, start, end: Math.min(duration, start + 30) };
   $('clip').checked = false;
   options($('kindList'), 'kind', kinds.map(([value, label, picture]) => ({ value, parts: [icon(picture), label] })), choice.kind, value => { choice.kind = value; refresh(); });
@@ -151,13 +111,6 @@ function selectItem(index) {
   })), choice.height, value => { choice.height = Number(value); refresh(); });
   if (duration) for (const id of ['startRange', 'endRange']) $(id).max = duration;
   refresh(true);
-}
-
-function options(box, name, list, selected, change) {
-  box.replaceChildren(...list.map(({ value, parts }) => {
-    const input = make('input', { type: 'radio', name, value, checked: value === selected, onchange: () => change(value) });
-    return make('label', {}, input, make('span', {}, ...parts));
-  }));
 }
 
 let shown = '';
@@ -201,29 +154,15 @@ function drawButton() {
   }
   $('downloadText').textContent = text;
 }
-const progressText = job => job.status === 'done' ? desktop ? 'Saving to your PC' : 'Saving to your phone' : `${job.stage}${job.progress ? ` ${Math.floor(job.progress * 100)}%` : ''}`;
-
 async function showStage(next, item) {
   $('player').style.backgroundImage = next === 'media' && post.youtube_id && post.has_thumb ? `url("${media('thumb')}")` : '';
   if (next === 'card') {
-    const id = post.id, { canvas } = await card(false);
+    const id = post.id, { canvas } = await postCard(post, choice.item, choice.height, false);
     if (post.id === id && view === 'post' && choice.kind.startsWith('tweet_')) player.showNode(canvas);
   } else if (post.youtube_id) player.showYouTube(post.youtube_id, post.start_at, post.has_thumb ? media('thumb') : null);
   else if (item?.has_preview) player.showVideo(media('preview', choice.item), item.has_thumb ? media('item-thumb', choice.item) : '');
   else if (item?.has_thumb) player.showImage(media('item-thumb', choice.item), post.title);
   else player.clear();
-}
-
-function card(forVideo) {
-  const item = post.items[choice.item];
-  const photos = post.items.map((p, i) => p.type === 'image' ? media('item-thumb', i) : null).filter(Boolean);
-  const content = item?.type === 'video'
-    ? { type: 'video', width: item.width, height: item.height, poster: item.has_thumb ? media('item-thumb', choice.item) : null }
-    : photos.length ? { type: 'image', srcs: photos } : null;
-  // Widen the canvas for large landscape videos so they keep their detail.
-  const scale = forVideo && item.width > item.height && choice.height >= 1080 ? 1.6 : 1;
-  return drawCard(post.tweet, post.has_avatar ? media('avatar') : null, content,
-    { forVideo, scale, dark: matchMedia('(prefers-color-scheme: dark)').matches });
 }
 
 // ---------------------------------------------------------------------- trim
@@ -289,18 +228,12 @@ $('download').onclick = async () => {
   $('download').disabled = true;
   try {
     if (choice.kind === 'tweet_image') {
-      const { canvas } = await card(false);
-      const blob = await new Promise(done => canvas.toBlob(done, 'image/png'));
-      current = addLocal(new File([blob], `${post.tweet.handle} post.png`, { type: 'image/png' }));
+      current = addLocal(await postImage(post, choice.item));
       drawButton();
       return;
     }
-    const body = { probe_id: post.id, kind: choice.kind, item: choice.item, height: choice.height };
+    const body = await jobBody(post, choice);
     if (choice.clip) Object.assign(body, { start: choice.start, end: choice.end });
-    if (choice.kind === 'tweet_video') {
-      const { canvas, hole } = await card(true);
-      Object.assign(body, { card: canvas.toDataURL('image/png'), hole });
-    }
     if (!native) await send(body, true);
     else { current = await start(body); drawButton(); }
   } catch (error) { toast(error.message); drawButton(); } finally { $('download').disabled = false; }
@@ -347,9 +280,7 @@ function addLocal(file) {
     return { status: 'done', web: true };
   }
   const job = add({ id: crypto.randomUUID?.() || String(Math.random()), status: 'done', filename: file.name, size: file.size }, choice.item);
-  const reader = new FileReader();
-  reader.onload = () => tell('image', { id: job.id, name: file.name, data: reader.result.split(',')[1] });
-  reader.readAsDataURL(file);
+  saveImage(job.id, file);
   return job;
 }
 
@@ -471,6 +402,58 @@ function renderRecent() {
     make('button', { type: 'button', onclick: () => openJob(job) }, thumb(job), make('b', { textContent: job.label })))));
 }
 
+// ------------------------------------------------------------------ settings
+
+let watching = false, startup = false;
+
+function renderSettings() {
+  $('watch').checked = watching; $('startup').checked = startup;
+  $('startupRow').hidden = !desktop || !watching;
+  for (const site of Object.keys(RULES)) {
+    const rule = ruleFor(site), row = $(`rule-${site}`);
+    row.querySelector('small').textContent = ruleText(site);
+    options(row.querySelector('.kinds'), `kind-${site}`, RULES[site].map(([value, label, picture]) => ({ value, parts: [icon(picture), label] })), rule.kind,
+      kind => { setRule(site, { kind, height: ruleFor(site).height }); renderSettings(); });
+    const heights = [0, 1080, 720, 480], box = row.querySelector('.qualities');
+    if (rule.height && !heights.includes(rule.height)) heights.push(rule.height);
+    box.hidden = !hasQuality(site, rule.kind);
+    options(box, `height-${site}`, heights.sort((a, b) => (b || 1e5) - (a || 1e5)).map(value => ({ value, parts: [value ? `${value}p` : 'Best'] })), rule.height || 0,
+      height => { setRule(site, { kind: rule.kind, height: Number(height) || null }); renderSettings(); });
+  }
+}
+
+function buildSettings() {
+  $('rules').replaceChildren(...Object.entries(SITES).map(([site, name]) => make('details', { id: `rule-${site}`, name: 'rule' },
+    make('summary', {}, icon(site, 'b'), make('span', {}, make('b', { textContent: name }), make('small')), icon('back')),
+    make('div', { className: 'kinds' }), make('div', { className: 'qualities' }))));
+  $('watch').onchange = () => { $('watchProblem').hidden = true; tell('watch', { on: $('watch').checked }); };
+  $('startup').onchange = () => tell('startup', { on: $('startup').checked });
+  if (phone) {
+    $('watchName').textContent = 'Floating button';
+    $('watchAbout').textContent = 'A small Snipsave button stays on top of other apps. Copy a link, then tap it.';
+    $('nudgeAbout').textContent = 'Copy a link in YouTube, Instagram or X, then tap the floating Snipsave button.';
+  }
+  $('nudgeNo').onclick = () => { localStorage.setItem('nudged', '1'); $('nudge').hidden = true; };
+  // Another view of the page (the copied-link card) changed something.
+  addEventListener('storage', event => {
+    if (event.key === 'rules') renderSettings();
+    if (event.key === 'quick') collect();
+  });
+  addEventListener('visibilitychange', collect);
+  renderSettings();
+}
+
+/** Files saved from the copied-link card join the library. */
+function collect() {
+  let added = [];
+  try { added = JSON.parse(localStorage.getItem('quick')) || []; } catch { /* nothing usable */ }
+  if (!added.length) return;
+  localStorage.removeItem('quick');
+  for (const job of added) { jobs.set(job.id, job); renderJob(job); }
+  remember();
+  if (view === 'home') renderRecent();
+}
+
 // ------------------------------------------------------------ page and install
 
 $('form').onsubmit = event => { event.preventDefault(); $('url').blur(); open($('url').value); };
@@ -510,8 +493,16 @@ if (native) {
     if ([...jobs.values()].some(isActive)) return toast('Wait for your downloads to finish, then update');
     $('updateProblem').hidden = true; $('updateBar').value = 0; updating(true); $('updateNow').textContent = 'Downloading'; tell('update');
   };
+  if (desktop && native.rules) localStorage.setItem('rules', native.rules);
+  buildSettings();
   native.onmessage = event => {
     const message = JSON.parse(event.data);
+    if (message.type === 'watch') {
+      watching = message.on === '1'; startup = message.startup === '1';
+      $('watchProblem').textContent = message.reason || ''; $('watchProblem').hidden = !message.reason;
+      $('nudge').hidden = watching || Boolean(localStorage.getItem('nudged'));
+      renderSettings();
+    }
     if (message.type === 'update') {
       $('updateTitle').textContent = `Snipsave ${message.version} is ready`;
       $('updateNotes').textContent = message.notes || 'Fixes and improvements.';
@@ -534,7 +525,7 @@ if (native) {
     if (message.type === 'saved' && jobs.has(message.id)) {
       const job = jobs.get(message.id);
       if (message.uri) job.saved = { uri: message.uri, mime: message.mime, place: message.place };
-      else job.saveError = "Couldn't save the file. Check that your " + (desktop ? 'PC' : 'phone') + ' has free space.';
+      else job.saveError = saveFailed();
       if (job.saved && view !== 'post') toast(`Saved to ${job.saved.place}`);
       if (job.saveError && job === current) current = null, toast(job.saveError), drawButton();
       // The page may hear about the save before its own progress check does.
@@ -554,7 +545,7 @@ $('install').onclick = () => installPrompt ? installPrompt.prompt() : $('iosHelp
 if (!native && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
 typed(); renderLibrary(); renderRecent();
-if (native) tell('ready');
+if (native) { collect(); tell('ready'); }
 
 // Links shared from other Android apps, or opened as /?url=...
 const query = new URLSearchParams(location.search);

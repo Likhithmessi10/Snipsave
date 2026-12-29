@@ -23,7 +23,8 @@ notify anyone.
 
 - Always include all four files and keep the tag as `v1.5`: installed apps download from that exact address.
 - Don't mark the release as a pre-release. The apps only see the one GitHub calls latest.
-- Don't rename the repository or make it private, or installed apps stop finding updates.
+- Don't make the repository private, or installed apps stop finding updates. It used to be called `Snapsave`, and versions up
+  to 1.4 still look there: GitHub sends them on, but only while no other repository of yours takes that old name.
 - **Back up `android/signing/`** somewhere private. Without that key phones refuse updates, and everyone would have to
   uninstall first. Never share or commit it; `.gitignore` keeps it out.
 

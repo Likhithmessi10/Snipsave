@@ -20,7 +20,7 @@ from . import jobs, sources, stream
 
 WEB = Path(os.environ.get("WEB_DIR", Path(__file__).resolve().parents[2] / "web"))
 # The Android app is published on GitHub, where installed copies also look for updates.
-RELEASES = os.environ.get("RELEASES_URL", "https://github.com/Likhithmessi10/Snapsave/releases/latest/download")
+RELEASES = os.environ.get("RELEASES_URL", "https://github.com/Likhithmessi10/Snipsave/releases/latest/download")
 APKS = {"snipsave.apk": ("Snipsave.apk", "arm64-v8a"), "snipsave-old-phones.apk": ("Snipsave-old-phones.apk", "armeabi-v7a")}
 
 

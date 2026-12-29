@@ -9,7 +9,7 @@ param([string]$Version, [string]$Notes = 'Fixes and improvements.')
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $android = Join-Path $root 'android'
-$repo = 'https://github.com/Likhithmessi10/Snapsave'
+$repo = 'https://github.com/Likhithmessi10/Snipsave'
 $utf8 = New-Object System.Text.UTF8Encoding $false
 if (-not (Test-Path (Join-Path $android 'signing\snipsave.jks'))) {
     throw 'android\signing is missing. Restore your backup: phones refuse updates signed with a different key.'

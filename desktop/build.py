@@ -30,7 +30,7 @@ PARTS = {
     "inno.exe": ("https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe",
                  "8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0"),
 }
-UPDATE_URL = "https://github.com/Likhithmessi10/Snapsave/releases/latest/download/update.json"
+UPDATE_URL = "https://github.com/Likhithmessi10/Snipsave/releases/latest/download/update.json"
 
 
 def part(name: str) -> Path:

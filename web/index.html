@@ -42,6 +42,8 @@ if (window.SnipsaveNative?.desktop) document.documentElement.classList.add('desk
   <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="9.5" r="1.5"/><path d="m4 17 5-4 3.5 3 3-2.5 5 4"/></symbol>
   <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7.5h8M18 7.5h2M4 16.5h2M12 16.5h8"/><circle cx="15" cy="7.5" r="2.7"/><circle cx="9" cy="16.5" r="2.7"/></symbol>
+  <symbol id="i-ask" viewBox="0 0 24 24"><path d="M4 6.5a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H12l-4.5 4v-4h-1A2.5 2.5 0 0 1 4 13.5zM8.5 8h7M8.5 11.8h4"/></symbol>
   <symbol id="b-youtube" viewBox="0 0 48 48"><rect x="4" y="10" width="40" height="28" rx="8" fill="#ff0033"/><path d="m20 17.5 11.5 6.5L20 30.5z" fill="#fff"/></symbol>
   <symbol id="b-instagram" viewBox="0 0 48 48"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#ffb13d"/><stop offset=".5" stop-color="#f1306d"/><stop offset="1" stop-color="#8a3ac8"/></linearGradient></defs><rect x="7" y="7" width="34" height="34" rx="10" fill="url(#ig)"/><rect x="13.5" y="13.5" width="21" height="21" rx="6.5" fill="none" stroke="#fff" stroke-width="2.8"/><circle cx="24" cy="24" r="5" fill="none" stroke="#fff" stroke-width="2.8"/><circle cx="30.2" cy="17.8" r="1.6" fill="#fff"/></symbol>
   <symbol id="b-twitter" viewBox="0 0 48 48"><path d="M9 9h9l8.3 11.5L36 9h4L28.2 23.2 41 39h-9l-9-12.2L12.5 39h-4l12.7-15z" fill="currentColor"/></symbol>
@@ -79,6 +81,11 @@ if (window.SnipsaveNative?.desktop) document.documentElement.classList.add('desk
         <button id="go" class="main" type="submit">Continue</button>
       </form>
       <div id="sources"></div>
+      <section id="nudge" aria-labelledby="nudgeTitle" hidden>
+        <span class="step hot"><svg><use href="#i-link"/></svg></span>
+        <div><h2 id="nudgeTitle">Save right after you copy</h2><p id="nudgeAbout">Copy a YouTube, Instagram or X link, and a small Snipsave card offers to save it.</p></div>
+        <div class="row"><button id="nudgeNo" class="text" type="button">No thanks</button><button class="pill" type="button" data-go="settings">Set it up</button></div>
+      </section>
       <section id="recent" hidden>
         <div class="row"><h2>Recent</h2><button class="text" type="button" data-go="library">See all</button></div>
         <ul id="recentList" class="shelf"></ul>
@@ -201,11 +208,25 @@ if (window.SnipsaveNative?.desktop) document.documentElement.classList.add('desk
     <ul id="jobList"></ul>
     <div id="nothing"><svg><use href="#i-library"/></svg><h2>Nothing saved yet</h2><p>Videos, clips and photos you save will show up here.</p><button class="pill" type="button" data-go="home">Save something</button></div>
   </section>
+
+  <section id="settings" hidden>
+    <h1>Settings</h1>
+    <h2>When you copy a link</h2>
+    <div class="panel">
+      <label class="switch"><span><b id="watchName">Watch for copied links</b><small id="watchAbout">A small card appears when you copy a YouTube, Instagram or X link.</small></span><input type="checkbox" id="watch" role="switch"><i></i></label>
+      <p id="watchProblem" role="alert" hidden></p>
+      <label class="switch" id="startupRow" hidden><span><b>Start with Windows</b><small>Ready for copied links as soon as you sign in</small></span><input type="checkbox" id="startup" role="switch"><i></i></label>
+    </div>
+    <h2>How to save them</h2>
+    <p class="note">Choose once and copied links download by themselves. "Ask me" shows the choices each time.</p>
+    <div id="rules"></div>
+  </section>
 </main>
 
 <nav id="tabs" aria-label="Main">
   <button type="button" data-go="home" aria-current="page"><svg><use href="#i-home"/></svg><span>Home</span></button>
   <button type="button" data-go="library"><svg><use href="#i-library"/></svg><span>Library</span><em id="count" hidden></em></button>
+  <button type="button" data-go="settings"><svg><use href="#i-settings"/></svg><span>Settings</span></button>
 </nav>
 <div id="toast" role="status" aria-live="assertive"></div>
 <dialog id="iosHelp"><h2>Add to your Home Screen</h2><p>In Safari, tap the Share button, then <b>Add to Home Screen</b>. Snipsave then opens like any other app.</p><form method="dialog"><button class="main">Got it</button></form></dialog>

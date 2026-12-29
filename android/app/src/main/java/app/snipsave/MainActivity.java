@@ -51,7 +51,8 @@ public class MainActivity extends Activity {
     private boolean starting;
     private Updater.Release update;
     private long updateChecked;
-    private boolean updating, visible, askedToAllow;
+    private boolean updating, visible, askedToAllow, askedToFloat;
+    private final DownloadService.Listener saves = this::saved;
     private Intent confirmInstall;
     private final BroadcastReceiver installResult = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) { installed(intent); }
@@ -74,7 +75,8 @@ public class MainActivity extends Activity {
         root.addView(notice, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
         setContentView(root);
         if (state == null) waitingLink = linkIn(getIntent());
-        DownloadService.listener = this::saved;
+        DownloadService.listeners.add(saves);
+        FloatService.start(this);
         IntentFilter results = new IntentFilter(Updater.INSTALL_RESULT);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(installResult, results, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(installResult, results, getPackageName() + ".PRIVATE", null);
@@ -101,11 +103,17 @@ public class MainActivity extends Activity {
             askedToAllow = false;
             if (getPackageManager().canRequestPackageInstalls()) installUpdate();
         }
+        FloatService.appInFront(true);
+        if (askedToFloat) {
+            askedToFloat = false;
+            floatButton(android.provider.Settings.canDrawOverlays(this));
+        } else tellFloat("");
         checkForUpdate();
     }
 
     @Override protected void onPause() {
         visible = false;
+        FloatService.appInFront(false);
         super.onPause();
     }
 
@@ -129,7 +137,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
-        DownloadService.listener = null;
+        DownloadService.listeners.remove(saves);
         unregisterReceiver(installResult);
         if (web != null) web.destroy();
         super.onDestroy();
@@ -219,13 +227,16 @@ public class MainActivity extends Activity {
             case "ready":
                 if (waitingLink != null) { send("type", "shared", "text", waitingLink); waitingLink = null; }
                 offerUpdate();
+                tellFloat("");
+                break;
+            case "watch":
+                if (message.getBoolean("on")) askToFloat(); else { FloatService.turn(this, false); tellFloat(""); }
                 break;
             case "update":
                 installUpdate();
                 break;
             case "track":
-                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
-                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+                askToNotify();
                 DownloadService.track(this, message.getString("id"));
                 break;
             case "image":
@@ -263,6 +274,32 @@ public class MainActivity extends Activity {
                 break;
             default:
         }
+    }
+
+    private void askToNotify() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+    }
+
+    // ----------------------------------------------------------- floating button
+
+    private void askToFloat() {
+        if (android.provider.Settings.canDrawOverlays(this)) { floatButton(true); return; }
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
+            askedToFloat = true;
+            android.widget.Toast.makeText(this, "Allow Snipsave here, then come back", android.widget.Toast.LENGTH_LONG).show();
+        } catch (ActivityNotFoundException none) { tellFloat("This phone doesn't let apps show a floating button."); }
+    }
+
+    private void floatButton(boolean allowed) {
+        if (allowed) { FloatService.turn(this, true); askToNotify(); }
+        tellFloat(allowed ? "" : "The button needs \"Display over other apps\". If Android calls it a restricted setting, open Snipsave's App info, "
+                + "tap the three dots, choose \"Allow restricted settings\", then try again.");
+    }
+
+    private void tellFloat(String reason) {
+        send("type", "watch", "on", FloatService.on(this) ? "1" : "", "reason", reason);
     }
 
     // ------------------------------------------------------------- new versions

@@ -25,13 +25,16 @@ import java.util.concurrent.ConcurrentHashMap;
 public class DownloadService extends Service {
     interface Listener { void saved(String id, Gallery.Saved file); }
 
-    static volatile Listener listener;
+    /** The app's page and the floating card; each knows its own downloads. */
+    static final Set<Listener> listeners = ConcurrentHashMap.newKeySet();
     private static final String CHANNEL = "downloads";
     private static final int NOTICE = 1;
-    private final Set<String> active = ConcurrentHashMap.newKeySet();
+    private static final Set<String> active = ConcurrentHashMap.newKeySet();
     private final Handler main = new Handler(Looper.getMainLooper());
     private PowerManager.WakeLock wake;
     private int lastStart;
+
+    static boolean busy() { return !active.isEmpty(); }
 
     static void track(Context context, String id) {
         context.startForegroundService(new Intent(context, DownloadService.class).putExtra("id", id));
@@ -92,8 +95,7 @@ public class DownloadService extends Service {
             Gallery.Saved result = file;
             boolean tell = finished;
             main.post(() -> {
-                Listener target = listener;
-                if (tell && target != null) target.saved(id, result);
+                if (tell) for (Listener listener : listeners) listener.saved(id, result);
                 active.remove(id);
                 if (active.isEmpty()) {
                     if (wake.isHeld()) wake.release();

@@ -16,7 +16,7 @@ android {
         versionCode 5
         versionName '1.4'
         // Phones ask this address for new versions. Changing it strands every app already installed.
-        buildConfigField 'String', 'UPDATE_URL', '"' + (project.findProperty('updateUrl') ?: 'https://github.com/Likhithmessi10/Snapsave/releases/latest/download/update.json') + '"'
+        buildConfigField 'String', 'UPDATE_URL', '"' + (project.findProperty('updateUrl') ?: 'https://github.com/Likhithmessi10/Snipsave/releases/latest/download/update.json') + '"'
     }
     buildFeatures { buildConfig true }
     signingConfigs {

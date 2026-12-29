@@ -9,16 +9,16 @@
 A free, open-source downloader for YouTube, Instagram, X and more.<br>
 Pick the quality, trim the clip, keep the post. No ads, no account, no server.
 
-[![Latest version](https://img.shields.io/github/v/release/Likhithmessi10/Snapsave?style=flat-square&label=version&color=EE3F2B)](https://github.com/Likhithmessi10/Snapsave/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Likhithmessi10/Snapsave/total?style=flat-square&color=2EA44F)](https://github.com/Likhithmessi10/Snapsave/releases)
-[![Stars](https://img.shields.io/github/stars/Likhithmessi10/Snapsave?style=flat-square&color=F5B301)](https://github.com/Likhithmessi10/Snapsave/stargazers)
-[![Issues](https://img.shields.io/github/issues/Likhithmessi10/Snapsave?style=flat-square&color=8957E5)](https://github.com/Likhithmessi10/Snapsave/issues)
+[![Latest version](https://img.shields.io/github/v/release/Likhithmessi10/Snipsave?style=flat-square&label=version&color=EE3F2B)](https://github.com/Likhithmessi10/Snipsave/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Likhithmessi10/Snipsave/total?style=flat-square&color=2EA44F)](https://github.com/Likhithmessi10/Snipsave/releases)
+[![Stars](https://img.shields.io/github/stars/Likhithmessi10/Snipsave?style=flat-square&color=F5B301)](https://github.com/Likhithmessi10/Snipsave/stargazers)
+[![Issues](https://img.shields.io/github/issues/Likhithmessi10/Snipsave?style=flat-square&color=8957E5)](https://github.com/Likhithmessi10/Snipsave/issues)
 [![License](https://img.shields.io/badge/license-GPL--3.0-0A7EA4?style=flat-square)](LICENSE)
 ![Platforms](https://img.shields.io/badge/runs_on-Windows_%7C_Android-1F6FEB?style=flat-square)
 
-[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-0078D4?style=for-the-badge)](https://github.com/Likhithmessi10/Snapsave/releases/latest/download/Snipsave-Setup.exe)
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-0078D4?style=for-the-badge)](https://github.com/Likhithmessi10/Snipsave/releases/latest/download/Snipsave-Setup.exe)
 &nbsp;
-[![Download for Android](https://img.shields.io/badge/Download_for_Android-2EA44F?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Likhithmessi10/Snapsave/releases/latest/download/Snipsave.apk)
+[![Download for Android](https://img.shields.io/badge/Download_for_Android-2EA44F?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Likhithmessi10/Snipsave/releases/latest/download/Snipsave.apk)
 
 <sub>Windows 10 or 11 (64-bit) &nbsp;·&nbsp; Android 10 or newer</sub>
 
@@ -38,6 +38,7 @@ Pick the quality, trim the clip, keep the post. No ads, no account, no server.
 | ✂️ **Exact clips** | Drag two handles or type the times, preview, and save only that part |
 | 📸 **Full-size Instagram** | Photos, reels and whole albums at the largest size Instagram offers |
 | 💬 **Keep the post** | Save an X video *inside* its post, or the post itself as an image |
+| ⚡ **Copy and save** | Copy a link and a small card saves it over whatever you're doing, your way or by asking |
 | 🎵 **MP3** | Take only the sound, from a whole video or a clip |
 | 📚 **Library** | Find, open and share what you saved |
 | 🔄 **Updates itself** | The app tells you when a new version is out and installs it when you agree |
@@ -63,22 +64,34 @@ Many other public video sites work too, through [yt-dlp](https://github.com/yt-d
 
 ### Windows
 
-1. Download **[Snipsave-Setup.exe](https://github.com/Likhithmessi10/Snapsave/releases/latest/download/Snipsave-Setup.exe)** and open it. It needs no administrator rights.
+1. Download **[Snipsave-Setup.exe](https://github.com/Likhithmessi10/Snipsave/releases/latest/download/Snipsave-Setup.exe)** and open it. It needs no administrator rights.
 2. If Windows says *"Windows protected your PC"*, choose **More info**, then **Run anyway**. This appears because the
    installer isn't signed with a paid certificate.
 
 ### Android
 
-1. Download **[Snipsave.apk](https://github.com/Likhithmessi10/Snapsave/releases/latest/download/Snipsave.apk)** on your phone and open it.
+1. Download **[Snipsave.apk](https://github.com/Likhithmessi10/Snipsave/releases/latest/download/Snipsave.apk)** on your phone and open it.
 2. Allow installs from your browser when Android asks.
 
-If your phone says the app isn't compatible, use [the version for older phones](https://github.com/Likhithmessi10/Snapsave/releases/latest/download/Snipsave-old-phones.apk).
+If your phone says the app isn't compatible, use [the version for older phones](https://github.com/Likhithmessi10/Snipsave/releases/latest/download/Snipsave-old-phones.apk).
 
 ## How to use it
 
 1. **Copy** the link of a video or post. On Android you can also tap **Share** and pick Snipsave.
 2. **Paste** it into Snipsave. On Windows, Ctrl+V works anywhere in the window, and you can drop links on it.
 3. **Choose** the quality, trim it if you like, and save.
+
+### Save right after you copy
+
+Turn this on under **Settings**, then you don't need to open Snipsave at all.
+
+- **Windows:** a small card appears by itself when you copy a YouTube, Instagram or X link. Closing the window keeps
+  Snipsave in the tray; right-click its icon and choose **Quit** to stop it.
+- **Android:** a small button floats over your other apps. Copy a link, then tap it. Drag it to the bottom to turn it off.
+  It needs the *Display over other apps* permission.
+
+For each site, choose what happens: *ask me*, or save at once your way, such as every X link as the video in its post
+at 1080p.
 
 | | Files are saved in |
 |---|---|
@@ -93,6 +106,14 @@ If your phone says the app isn't compatible, use [the version for older phones](
 Snipsave looks for a new version when you open it. Android also checks once a day in the background, and Windows every few
 hours while the app is open. You see what changed and choose when to update. Your Library stays.
 Android versions before 1.3 can't do this, so install the newest one over them once.
+</details>
+
+<details>
+<summary><b>Does it read everything I copy?</b></summary>
+
+No. It's off until you turn it on. On Windows, copied text that isn't a single YouTube, Instagram or X link is ignored on
+the spot. On Android, Snipsave can only look at the clipboard when you tap the button. Nothing copied is stored or sent
+anywhere, except to look up the link you save.
 </details>
 
 <details>
@@ -124,7 +145,7 @@ Not as an app. You can [run Snipsave as a website](docs/website.md) and open tha
 <details>
 <summary><b>Something went wrong. What now?</b></summary>
 
-[Open an issue](https://github.com/Likhithmessi10/Snapsave/issues) with the link you tried and the message you saw. On Windows, the log is in
+[Open an issue](https://github.com/Likhithmessi10/Snipsave/issues) with the link you tried and the message you saw. On Windows, the log is in
 `%LOCALAPPDATA%\Snipsave\log.txt`.
 </details>
 
@@ -139,7 +160,7 @@ Not as an app. You can [run Snipsave as a website](docs/website.md) and open tha
 - [Building and releasing the apps](docs/releasing.md)
 - [Running Snipsave as a website](docs/website.md)
 
-Found a bug or have an idea? [Issues](https://github.com/Likhithmessi10/Snapsave/issues) and pull requests are welcome.
+Found a bug or have an idea? [Issues](https://github.com/Likhithmessi10/Snipsave/issues) and pull requests are welcome.
 
 ## Please use it fairly
 
