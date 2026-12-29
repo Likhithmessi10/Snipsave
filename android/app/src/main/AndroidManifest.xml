@@ -4,9 +4,6 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-    <!-- The floating button for copied links; people switch it on in Settings. -->
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- New versions come from GitHub, not from a store. -->
@@ -39,15 +36,17 @@
             </intent-filter>
         </activity>
         <service android:name=".DownloadService" android:exported="false" android:foregroundServiceType="dataSync" />
-        <service android:name=".FloatService" android:exported="false" android:foregroundServiceType="specialUse">
-            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Shows a floating button the person switched on, for saving links they copied" />
-        </service>
-        <receiver android:name=".WakeReceiver" android:exported="false">
+        <!-- Notices copied links; off until people switch it on in Android's Accessibility settings. -->
+        <service
+            android:name=".CopyService"
+            android:exported="false"
+            android:label="Snipsave"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.accessibilityservice.AccessibilityService" />
             </intent-filter>
-        </receiver>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/copied_links" />
+        </service>
         <service android:name=".UpdateJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>

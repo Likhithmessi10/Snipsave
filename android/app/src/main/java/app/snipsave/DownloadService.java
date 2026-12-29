@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class DownloadService extends Service {
     interface Listener { void saved(String id, Gallery.Saved file); }
 
-    /** The app's page and the floating card; each knows its own downloads. */
+    /** The app's page and the copied-link card; each knows its own downloads. */
     static final Set<Listener> listeners = ConcurrentHashMap.newKeySet();
     private static final String CHANNEL = "downloads";
     private static final int NOTICE = 1;

@@ -429,9 +429,8 @@ function buildSettings() {
   $('watch').onchange = () => { $('watchProblem').hidden = true; tell('watch', { on: $('watch').checked }); };
   $('startup').onchange = () => tell('startup', { on: $('startup').checked });
   if (phone) {
-    $('watchName').textContent = 'Floating button';
-    $('watchAbout').textContent = 'A small Snipsave button stays on top of other apps. Copy a link, then tap it.';
-    $('nudgeAbout').textContent = 'Copy a link in YouTube, Instagram or X, then tap the floating Snipsave button.';
+    $('watchAbout').textContent = 'A small card appears when you copy a YouTube, Instagram or X link. Android asks you to turn Snipsave on under Accessibility: '
+      + "it only uses that to notice a copy, and can't see your screen.";
   }
   $('nudgeNo').onclick = () => { localStorage.setItem('nudged', '1'); $('nudge').hidden = true; };
   // Another view of the page (the copied-link card) changed something.
@@ -499,6 +498,7 @@ if (native) {
     const message = JSON.parse(event.data);
     if (message.type === 'watch') {
       watching = message.on === '1'; startup = message.startup === '1';
+      if (message.moved) localStorage.removeItem('nudged');
       $('watchProblem').textContent = message.reason || ''; $('watchProblem').hidden = !message.reason;
       $('nudge').hidden = watching || Boolean(localStorage.getItem('nudged'));
       renderSettings();

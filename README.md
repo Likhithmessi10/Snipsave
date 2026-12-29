@@ -87,8 +87,9 @@ Turn this on under **Settings**, then you don't need to open Snipsave at all.
 
 - **Windows:** a small card appears by itself when you copy a YouTube, Instagram or X link. Closing the window keeps
   Snipsave in the tray; right-click its icon and choose **Quit** to stop it.
-- **Android:** a small button floats over your other apps. Copy a link, then tap it. Drag it to the bottom to turn it off.
-  It needs the *Display over other apps* permission.
+- **Android:** the same card appears at the bottom of the screen, over the app you're in. Android asks you to turn Snipsave
+  on under **Accessibility**, the only way it lets an app notice a copied link. If it says *restricted setting*, open
+  Snipsave's App info, tap the three dots and choose *Allow restricted settings*.
 
 For each site, choose what happens: *ask me*, or save at once your way, such as every X link as the video in its post
 at 1080p.
@@ -111,9 +112,16 @@ Android versions before 1.3 can't do this, so install the newest one over them o
 <details>
 <summary><b>Does it read everything I copy?</b></summary>
 
-No. It's off until you turn it on. On Windows, copied text that isn't a single YouTube, Instagram or X link is ignored on
-the spot. On Android, Snipsave can only look at the clipboard when you tap the button. Nothing copied is stored or sent
-anywhere, except to look up the link you save.
+No. It's off until you turn it on, and copied text that isn't a single YouTube, Instagram or X link is ignored on the
+spot. Nothing copied is stored or sent anywhere, except to look up the link you save. On Android, the Accessibility
+access is used only to notice that something was copied; Snipsave doesn't ask to see what's on your screen.
+</details>
+
+<details>
+<summary><b>Android blocked the install. Why?</b></summary>
+
+In India and some other countries, Google Play Protect can block apps from outside the Play Store that are able to ask for
+Accessibility access. Snipsave has it for the copied-link card, even if you never turn that on.
 </details>
 
 <details>

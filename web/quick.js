@@ -13,6 +13,8 @@ let timer;
 const siteOf = url => /(^|\.)(youtube\.com|youtu\.be)$/.test(url.hostname) ? 'youtube' : /(^|\.)(instagram\.com|instagr\.am)$/.test(url.hostname) ? 'instagram'
   : /(^|\.)(x\.com|twitter\.com)$/.test(url.hostname) ? 'twitter' : null;
 
+/** Phones show the card once they hear its height, so every new link repeats it, changed or not. */
+function fit() { tell('size', { height: Math.ceil($('card').getBoundingClientRect().height) }); }
 function hide() { clearTimeout(timer); tell('hide'); }
 function hideIn(seconds) { clearTimeout(timer); timer = setTimeout(hide, seconds * 1000); }
 
@@ -155,11 +157,12 @@ native.onmessage = event => {
     turn++; batch = [];
     if (!url) {
       link = ''; site = null;
-      draw({ title: 'No link copied yet', line: 'Copy a link in YouTube, Instagram or X, then tap the button again.', picture: null });
+      draw({ title: 'No link copied yet', line: 'Copy a link in YouTube, Instagram or X first.', picture: null });
       return hideIn(5);
     }
     link = found; site = siteOf(url);
     if (message.offer && ruleFor(site).kind === 'ask') offer(); else read();
+    fit();
   }
   if (message.type === 'saved' && jobs.has(message.id)) {
     const job = jobs.get(message.id);
@@ -172,5 +175,5 @@ native.onmessage = event => {
   }
 };
 
-new ResizeObserver(() => tell('size', { height: Math.ceil($('card').getBoundingClientRect().height) })).observe($('card'));
+new ResizeObserver(fit).observe($('card'));
 tell('ready');
