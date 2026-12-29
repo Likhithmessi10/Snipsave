@@ -51,7 +51,7 @@ public class MainActivity extends Activity {
     private boolean starting;
     private Updater.Release update;
     private long updateChecked;
-    private boolean updating, visible, askedToAllow, askedToWatch;
+    private boolean updating, visible, askedToAllow;
     private final DownloadService.Listener saves = this::saved;
     private Intent confirmInstall;
     private final BroadcastReceiver installResult = new BroadcastReceiver() {
@@ -103,17 +103,11 @@ public class MainActivity extends Activity {
             askedToAllow = false;
             if (getPackageManager().canRequestPackageInstalls()) installUpdate();
         }
-        CopyService.appInFront(true);
-        if (askedToWatch) {
-            askedToWatch = false;
-            watching(CopyService.on(this));
-        } else tellWatch("");
         checkForUpdate();
     }
 
     @Override protected void onPause() {
         visible = false;
-        CopyService.appInFront(false);
         super.onPause();
     }
 
@@ -227,10 +221,6 @@ public class MainActivity extends Activity {
             case "ready":
                 if (waitingLink != null) { send("type", "shared", "text", waitingLink); waitingLink = null; }
                 offerUpdate();
-                tellWatch("");
-                break;
-            case "watch":
-                if (message.getBoolean("on")) askToWatch(); else { CopyService.turnOff(); tellWatch(""); }
                 break;
             case "update":
                 installUpdate();
@@ -279,32 +269,6 @@ public class MainActivity extends Activity {
     private void askToNotify() {
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
-    }
-
-    // -------------------------------------------------------------- copied links
-
-    private void askToWatch() {
-        if (CopyService.stay() || CopyService.on(this)) { watching(true); return; }
-        try {
-            startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS));
-            askedToWatch = true;
-            android.widget.Toast.makeText(this, "Tap Snipsave under downloaded or installed apps, turn it on, then come back", android.widget.Toast.LENGTH_LONG).show();
-        } catch (ActivityNotFoundException none) { tellWatch("This phone doesn't let apps notice copied links."); }
-    }
-
-    private void watching(boolean allowed) {
-        if (allowed) askToNotify();
-        tellWatch(allowed ? "" : "Snipsave needs to be on under Accessibility. If Android calls it a restricted setting, open Snipsave's App info, "
-                + "tap the three dots, choose \"Allow restricted settings\", then try again.");
-    }
-
-    private void tellWatch(String reason) {
-        if (page == null) return;
-        // Up to 1.5.1 this was a floating button. Whoever used it is told once about its replacement.
-        android.content.SharedPreferences before = getSharedPreferences("float", MODE_PRIVATE);
-        boolean on = CopyService.on(this), moved = before.getBoolean("on", false);
-        if (moved) before.edit().clear().apply();
-        send("type", "watch", "on", on ? "1" : "", "reason", reason, "moved", moved && !on ? "1" : "");
     }
 
     // ------------------------------------------------------------- new versions

@@ -166,6 +166,7 @@ progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress
 #settings{max-width:720px;margin-inline:auto}
 #settings h1{margin:14px 0 22px}#settings h2{margin:28px 0 10px}
 #settings>.note{margin:-4px 0 12px;font-size:15px}
+.panel .howto{padding-block:14px;font-size:15px;line-height:1.45}
 .panel .switch{padding-block:12px}.panel .switch+.switch,.panel p+.switch{border-top:1px solid var(--line)}
 #watchProblem{padding-bottom:14px;color:var(--hottext);font-size:15px;font-weight:550}
 #rules{display:grid;gap:10px}

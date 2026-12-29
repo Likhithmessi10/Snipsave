@@ -38,7 +38,7 @@ Pick the quality, trim the clip, keep the post. No ads, no account, no server.
 | ✂️ **Exact clips** | Drag two handles or type the times, preview, and save only that part |
 | 📸 **Full-size Instagram** | Photos, reels and whole albums at the largest size Instagram offers |
 | 💬 **Keep the post** | Save an X video *inside* its post, or the post itself as an image |
-| ⚡ **Copy and save** | Copy a link and a small card saves it over whatever you're doing, your way or by asking |
+| ⚡ **Quick card** | Copy a link (Windows) or tap Share (Android), and a small card saves it over whatever you're doing |
 | 🎵 **MP3** | Take only the sound, from a whole video or a clip |
 | 📚 **Library** | Find, open and share what you saved |
 | 🔄 **Updates itself** | The app tells you when a new version is out and installs it when you agree |
@@ -81,17 +81,15 @@ If your phone says the app isn't compatible, use [the version for older phones](
 2. **Paste** it into Snipsave. On Windows, Ctrl+V works anywhere in the window, and you can drop links on it.
 3. **Choose** the quality, trim it if you like, and save.
 
-### Save right after you copy
+### Save without opening Snipsave
 
-Turn this on under **Settings**, then you don't need to open Snipsave at all.
-
-- **Windows:** a small card appears by itself when you copy a YouTube, Instagram or X link. Closing the window keeps
+- **Windows:** turn on *Watch for copied links* under **Settings**, and a small card appears by itself when you copy a
+  YouTube, Instagram or X link. Closing the window keeps
   Snipsave in the tray; right-click its icon and choose **Quit** to stop it.
-- **Android:** the same card appears at the bottom of the screen, over the app you're in. Android asks you to turn Snipsave
-  on under **Accessibility**, the only way it lets an app notice a copied link. If it says *restricted setting*, open
-  Snipsave's App info, tap the three dots and choose *Allow restricted settings*.
+- **Android:** tap **Share** in any app and pick **Snipsave**. The same card opens over the app you're in, with no special
+  permissions.
 
-For each site, choose what happens: *ask me*, or save at once your way, such as every X link as the video in its post
+Under **Settings**, choose what happens for each site: *ask me*, or save at once your way, such as every X link as the video in its post
 at 1080p.
 
 | | Files are saved in |
@@ -113,16 +111,10 @@ Android versions before 1.3 can't do this, so install the newest one over them o
 <summary><b>Does it read everything I copy?</b></summary>
 
 No. It's off until you turn it on, and copied text that isn't a single YouTube, Instagram or X link is ignored on the
-spot. Nothing copied is stored or sent anywhere, except to look up the link you save. On Android, the Accessibility
-access is used only to notice that something was copied; Snipsave doesn't ask to see what's on your screen.
+spot. Nothing copied is stored or sent anywhere, except to look up the link you save. On Android, Snipsave doesn't watch
+what you copy at all.
 </details>
 
-<details>
-<summary><b>Android blocked the install. Why?</b></summary>
-
-In India and some other countries, Google Play Protect can block apps from outside the Play Store that are able to ask for
-Accessibility access. Snipsave has it for the copied-link card, even if you never turn that on.
-</details>
 
 <details>
 <summary><b>Can it save private posts or stories?</b></summary>

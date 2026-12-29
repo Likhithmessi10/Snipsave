@@ -407,7 +407,7 @@ function renderRecent() {
 let watching = false, startup = false;
 
 function renderSettings() {
-  $('watch').checked = watching; $('startup').checked = startup;
+  if (desktop) { $('watch').checked = watching; $('startup').checked = startup; }
   $('startupRow').hidden = !desktop || !watching;
   for (const site of Object.keys(RULES)) {
     const rule = ruleFor(site), row = $(`rule-${site}`);
@@ -428,9 +428,10 @@ function buildSettings() {
     make('div', { className: 'kinds' }), make('div', { className: 'qualities' }))));
   $('watch').onchange = () => { $('watchProblem').hidden = true; tell('watch', { on: $('watch').checked }); };
   $('startup').onchange = () => tell('startup', { on: $('startup').checked });
-  if (phone) {
-    $('watchAbout').textContent = 'A small card appears when you copy a YouTube, Instagram or X link. Android asks you to turn Snipsave on under Accessibility: '
-      + "it only uses that to notice a copy, and can't see your screen.";
+  if (phone) {   // Android lets no ordinary app notice a copy, so there it's Share
+    $('watchTitle').textContent = 'When you share a link';
+    $('watchRow').replaceWith(make('p', { className: 'howto', textContent: 'In YouTube, Instagram, X or your browser, tap Share and pick Snipsave. A small card opens over the app you\'re in.' }));
+    $('rulesNote').textContent = 'Choose once and shared links save by themselves. "Ask me" shows the choices each time.';
   }
   $('nudgeNo').onclick = () => { localStorage.setItem('nudged', '1'); $('nudge').hidden = true; };
   // Another view of the page (the copied-link card) changed something.
@@ -498,7 +499,6 @@ if (native) {
     const message = JSON.parse(event.data);
     if (message.type === 'watch') {
       watching = message.on === '1'; startup = message.startup === '1';
-      if (message.moved) localStorage.removeItem('nudged');
       $('watchProblem').textContent = message.reason || ''; $('watchProblem').hidden = !message.reason;
       $('nudge').hidden = watching || Boolean(localStorage.getItem('nudged'));
       renderSettings();

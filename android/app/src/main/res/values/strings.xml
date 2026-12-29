@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="copied_links_short">Offers to save a video when you copy its link</string>
-    <string name="copied_links_about">When you copy a YouTube, Instagram or X link, Snipsave shows a small card at the bottom to save it.\n\nSnipsave uses this access only to notice that something was copied. It can\'t see what is on your screen, it ignores everything that isn\'t such a link, and nothing you copy is kept or sent anywhere, except to look up the link you save.</string>
-</resources>

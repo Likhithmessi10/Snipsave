@@ -1,4 +1,4 @@
-/** The card shown over other apps after a link is copied: offers to save it, or saves it by the person's rule. */
+/** The card shown over other apps when a link is copied (Windows) or shared (Android): offers to save it, or saves it by the person's rule. */
 import { $, native, desktop, tell, icon, make, mb, api, options, mediaOf, kindsOf, usualQuality, jobBody, postImage, saveImage,
   smallPicture, progressText, saveFailed, SITES, ruleFor, setRule, ruleText, plan } from './common.js';
 
@@ -157,7 +157,7 @@ native.onmessage = event => {
     turn++; batch = [];
     if (!url) {
       link = ''; site = null;
-      draw({ title: 'No link copied yet', line: 'Copy a link in YouTube, Instagram or X first.', picture: null });
+      draw({ title: 'No link found', line: 'Share a video or post, not only text.', picture: null });
       return hideIn(5);
     }
     link = found; site = siteOf(url);

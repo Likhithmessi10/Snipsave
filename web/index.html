@@ -211,14 +211,14 @@ if (window.SnipsaveNative?.desktop) document.documentElement.classList.add('desk
 
   <section id="settings" hidden>
     <h1>Settings</h1>
-    <h2>When you copy a link</h2>
+    <h2 id="watchTitle">When you copy a link</h2>
     <div class="panel">
-      <label class="switch"><span><b id="watchName">Watch for copied links</b><small id="watchAbout">A small card appears when you copy a YouTube, Instagram or X link.</small></span><input type="checkbox" id="watch" role="switch"><i></i></label>
+      <label class="switch" id="watchRow"><span><b id="watchName">Watch for copied links</b><small id="watchAbout">A small card appears when you copy a YouTube, Instagram or X link.</small></span><input type="checkbox" id="watch" role="switch"><i></i></label>
       <p id="watchProblem" role="alert" hidden></p>
       <label class="switch" id="startupRow" hidden><span><b>Start with Windows</b><small>Ready for copied links as soon as you sign in</small></span><input type="checkbox" id="startup" role="switch"><i></i></label>
     </div>
     <h2>How to save them</h2>
-    <p class="note">Choose once and copied links download by themselves. "Ask me" shows the choices each time.</p>
+    <p class="note" id="rulesNote">Choose once and copied links download by themselves. "Ask me" shows the choices each time.</p>
     <div id="rules"></div>
   </section>
 </main>
