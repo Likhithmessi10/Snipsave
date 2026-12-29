@@ -28,7 +28,8 @@ if (-not $gh) {
 $ErrorActionPreference = 'Continue'
 & $gh auth token --hostname github.com *> $null
 if ($LASTEXITCODE -ne 0) {
-    & $gh auth login --hostname github.com --git-protocol https --web --skip-ssh-key
+    # "ssh" only keeps gh from replacing Git's own sign-in; nothing here uses SSH.
+    & $gh auth login --hostname github.com --git-protocol ssh --web --skip-ssh-key
     if ($LASTEXITCODE -ne 0) { throw 'Signing in to GitHub did not finish.' }
 }
 
