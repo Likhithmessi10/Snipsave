@@ -30,11 +30,11 @@ notify anyone.
 
 ## The watermark remover
 
-It isn't inside the apps. Each device fetches its own small file from the GitHub release `cleaner-1`, and only accepts the
-exact file recorded in `server/app/cleaner.json`. `publish-release.ps1` creates that release when it doesn't exist yet;
-never delete or change it.
+It isn't inside the apps. Each device fetches two files from the GitHub release `cleaner-2`: its own library, and the AI model
+(LaMa) they all share. It only accepts the exact files recorded in `server/app/cleaner.json`. `publish-release.ps1` creates that
+release when it doesn't exist yet. Never delete or change a `cleaner-` release: older versions of the apps still use theirs.
 
-To change `cleaner/clean.c`: raise `VERSION` in `cleaner/build.py`, run
+To change anything in `cleaner/`: raise `VERSION` in `cleaner/build.py`, run
 `server\.venv\Scripts\python cleaner\build.py`, then release the apps as usual.
 
 ## Where things are

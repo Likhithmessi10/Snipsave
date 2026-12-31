@@ -51,6 +51,7 @@ static void grow(u8 *mask, u8 *spare, int w, int h, int by) {
  * Returns 1 if its exact shape was found, 0 if the whole box is marked instead. spare: w*h*5 bytes. */
 API int find(const u8 *frames, int n, int w, int h, const int *box, u8 *mask, u8 *spare) {
     int x0 = box[0], y0 = box[1], x1 = x0 + box[2], y1 = y0 + box[3], still = 0, around = 0, found = 0, area = box[2] * box[3];
+    int loose = max(3, min(24, min(box[2], box[3]) / 5));      /* boxes drawn by finger often cut a mark off a little */
     short dx[64], dy[64];
     int *queue = (int *)spare;
     u8 *lively = spare + (usize)w * h * 4;     /* how much each pixel changes over time */
@@ -71,11 +72,24 @@ API int find(const u8 *frames, int n, int w, int h, const int *box, u8 *mask, u8
         }
         int strong = gap(middle(dx, n), 0) + gap(middle(dy, n), 0) >= 7;
         if (inside) { mask[at] = (u8)strong; found += strong; }
-        else { around++; still += strong; life += lively[at]; }
+        else {
+            if (x >= x0 - loose && x < x1 + loose && y >= y0 - loose && y < y1 + loose) { if (strong) mask[at] = 9; }
+            else { around++; still += strong; life += lively[at]; }
+        }
     }
     /* A picture that hardly moves has lasting edges everywhere, and too few frames say nothing. */
-    int exact = n >= 5 && still * 100 < around * 6 && found * 200 > area;
+    int exact = n >= 5 && around && still * 100 < around * 6 && found * 200 > area;
     if (exact) {
+        /* Follow what sticks out of the box, but only from what is inside it. */
+        int first = 0, last = 0;
+        for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) if (mask[y * w + x]) queue[last++] = y * w + x;
+        while (first < last) {
+            int at = queue[first++], x = at % w, y = at / w;
+            for (int ny = max(y - 2, 0); ny <= min(y + 2, h - 1); ny++) for (int nx = max(x - 2, 0); nx <= min(x + 2, w - 1); nx++)
+                if (mask[ny * w + nx] == 9) { mask[ny * w + nx] = 1; queue[last++] = ny * w + nx; }
+        }
+        for (int i = 0; i < w * h; i++) if (mask[i] == 9) mask[i] = 0;
+        x0 = max(x0 - loose, 0); y0 = max(y0 - loose, 0); x1 = min(x1 + loose, w); y1 = min(y1 + loose, h);
         int by = max(2, min(4, min(box[2], box[3]) / 24));
         grow(mask, spare, w, h, by);
         /* What can't be reached from the edge of the box is the inside of a letter or logo, unless it changes
@@ -97,8 +111,10 @@ API int find(const u8 *frames, int n, int w, int h, const int *box, u8 *mask, u8
             mask[at] = mask[at] == 1 || (inside && !mask[at] && (real < 4 || lively[at] < real));
             covered += mask[at];
         }
-        exact = covered * 100 < area * 85;
+        if (covered * 100 >= area * 85)                            /* it fills the box, so miss none of it */
+            for (int y = box[1]; y < box[1] + box[3]; y++) for (int x = box[0]; x < box[0] + box[2]; x++) mask[y * w + x] = 1;
     }
+    if (!exact) { loose = max(2, min(10, loose / 2)); x0 -= loose; y0 -= loose; x1 += loose; y1 += loose; }
     if (!exact) for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) mask[y * w + x] = x >= x0 && x < x1 && y >= y0 && y < y1;
     return exact;
 }

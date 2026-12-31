@@ -1,25 +1,51 @@
 {
- "version": 1,
+ "version": 2,
+ "model": {
+  "file": "cleaner-model.zip",
+  "size": 54531494,
+  "sha256": "de24ce4ffa429e5e0613ed8decd632b0cb293b2f33e4e02e2537d443896d962a",
+  "parts": {
+   "model.onnx": "49bee50c850d93381e437ad169c0a427da48decad3c821e685a59eed2af24ceb"
+  }
+ },
  "files": {
   "windows-x64": {
-   "file": "cleaner-windows-x64.dll",
-   "size": 18944,
-   "sha256": "9c78a9c3f002199d42da5e18f8ac05d6fd93f444ce195c3e05177bada6a8ff40"
+   "file": "cleaner-windows-x64.zip",
+   "size": 5983995,
+   "sha256": "112ab37f8b27317e69b49a94d7c814aded7b4769825e43b5328a882de4ee544e",
+   "parts": {
+    "clean.dll": "1364b6f3b6373634d33b0d746161ec122e7ce30032c7c91019acdf8bb25de4f7",
+    "onnxruntime.dll": "2bc04b05efbff97049132939640963772cc16225ba1c7f1388993487c8775492",
+    "msvcp140.dll": "9057d39b36b6c7d054865ee2bf9cde7a490fe3b01ec4e82514687e24f576269f",
+    "msvcp140_1.dll": "a65249861238e1c18b84ae5d112617c438d83a76b67eddc170ad82dbc2338665"
+   }
   },
   "android-arm64": {
-   "file": "cleaner-android-arm64.so",
-   "size": 12000,
-   "sha256": "fc79bca18dac2a8ec29794ddc17c5affb52b40ee3029eb58d86f609d9bcbbf6d"
+   "file": "cleaner-android-arm64.zip",
+   "size": 6983278,
+   "sha256": "192a3a34af97838cfc08a5f32213480941a37d6246f08bfa17e1961cfbed6940",
+   "parts": {
+    "clean.so": "4b3a02dc1ca8aa4c7d9a62748592c103e149dc9c6b1f219d31ba9f79162a4bfe",
+    "libonnxruntime.so": "e40f09d07dc53726b8bfbf48a7907673b8f86718a057655a62790a39874a7302"
+   }
   },
   "android-arm": {
-   "file": "cleaner-android-arm.so",
-   "size": 12808,
-   "sha256": "c4c33ba3bf03508b710fd97085c98fbe34751171ff062591889fa9045b5cfea8"
+   "file": "cleaner-android-arm.zip",
+   "size": 6345998,
+   "sha256": "72ccadcb5e83a9158b0773fe0c2e5c64144bcabcc29b88c40ae4a655bc112970",
+   "parts": {
+    "clean.so": "c5f9de6c0f7d98bdf6513b6072703b6abdd98e210488ff86aab6d740b22c7c35",
+    "libonnxruntime.so": "57048b8d54896d16355ee367bfc129c5925468ae503b681b8d0cd49ceefa468e"
+   }
   },
   "android-x64": {
-   "file": "cleaner-android-x64.so",
-   "size": 18128,
-   "sha256": "6d118296e1b98467da8e5b5d6395bdab311ea32ad4bbe11a3cfdad3d00eca1f4"
+   "file": "cleaner-android-x64.zip",
+   "size": 8275090,
+   "sha256": "a587254d938b95b4a4fd789a20fbe1539d254ac2ac97f1eab428a4ce4dbd500e",
+   "parts": {
+    "clean.so": "94c338287874ee306f8fbd7f9691d4d7fa5662846e372f46d19835ec6b77b83d",
+    "libonnxruntime.so": "972c17c056eaae946a415d9efdd8018b729639974df075e495f0092441478fb7"
+   }
   }
  }
 }

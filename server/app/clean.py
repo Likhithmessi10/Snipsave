@@ -1,7 +1,7 @@
 """The optional watermark remover: fetching it, and using it on a saved video or photo.
 
-ffmpeg cuts the marked areas out of the video as small raw pictures, the add-on (cleaner/clean.c) rebuilds them,
-and a second ffmpeg lays them back over the original.
+ffmpeg cuts the marked areas out of the video as small raw pictures, the add-on (cleaner/) rebuilds them, and a
+second ffmpeg lays them back over the original.
 """
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ import sys
 import threading
 import time
 import uuid
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -30,7 +31,8 @@ ABOUT = json.loads((Path(__file__).parent / "cleaner.json").read_text("utf-8"))
 HOME = os.environ.get("CLEANER_URL", f"https://github.com/Likhithmessi10/Snipsave/releases/download/cleaner-{ABOUT['version']}/")
 VIDEOS, PHOTOS = {".mp4", ".webm", ".mkv", ".mov"}, {".jpg", ".jpeg", ".png", ".webp"}
 SAMPLES = 16            # frames compared to find a mark's shape
-TILE = 160_000          # pixels rebuilt per area and frame; larger areas are worked on smaller
+CHUNK = 8               # frames worked on together
+TILE = 240_000          # pixels rebuilt per area and frame; larger areas are worked on smaller
 MAX_AREAS = 6
 ID = re.compile(r"[0-9a-f]{32}")
 _fetching = threading.Lock()
@@ -47,83 +49,203 @@ def _device() -> str | None:
     return "android-x64" if machine == "x86_64" and not small else None
 
 
-def _folder() -> Path:
+def _home() -> Path:
     return Path(os.environ["UPDATE_DIR"]).parent / "cleaner"
 
 
-def _entry() -> dict | None:
-    return ABOUT["files"].get(_device() or "")
+def _folder() -> Path:
+    return _home() / str(ABOUT["version"])
 
 
-def _library() -> Path | None:
-    entry = _entry()
-    return _folder() / f"{ABOUT['version']}-{entry['file']}" if entry else None
+def _packs() -> list[dict]:
+    """The two downloads this device needs, or none if it isn't supported."""
+    own = ABOUT["files"].get(_device() or "")
+    return [own, ABOUT["model"]] if own else []
+
+
+def _installed() -> bool:
+    return bool(_packs()) and all((_folder() / part).exists() for pack in _packs() for part in pack["parts"])
+
+
+_getting: dict = {}      # {"done": bytes, "stop": bool} while the add-on downloads
+_problem = ""
 
 
 def status() -> dict:
-    entry, path = _entry(), _library()
-    return {"available": bool(entry), "installed": bool(path and path.exists()), "size": entry["size"] if entry else 0}
+    ready, size = _installed(), sum(pack["size"] for pack in _packs())
+    return {"available": bool(size), "installed": ready, "size": size, "older": not ready and _home().is_dir() and any(_home().iterdir()) and not _getting,
+            "progress": min(_getting["done"] / size, .99) if _getting else None, "problem": _problem}
 
 
 def install() -> dict:
-    entry, target = _entry(), _library()
-    if not entry:
+    """Start the download; status() tells how it goes."""
+    global _problem
+    if not _packs():
         raise SourceError("The watermark remover doesn't run on this device.")
     with _fetching:
-        if not target.exists():
-            try:
-                answer = httpx.get(HOME + entry["file"], timeout=httpx.Timeout(30, connect=25), follow_redirects=True)
-                answer.raise_for_status()
-            except httpx.HTTPError as exc:
-                raise SourceError("The watermark remover couldn't be downloaded. Check your connection and try again.") from exc
-            if hashlib.sha256(answer.content).hexdigest() != entry["sha256"]:
-                raise SourceError("The watermark remover arrived damaged. Try again.")
-            target.parent.mkdir(parents=True, exist_ok=True)
-            fresh = target.with_suffix(".new")
-            fresh.write_bytes(answer.content)
-            fresh.replace(target)
-            for old in target.parent.iterdir():
-                if old != target:
-                    _delete(old)
+        if not _getting and not _installed():
+            _problem = ""
+            _getting.update(done=0, stop=False)
+            threading.Thread(target=_get, daemon=True).start()
     return status()
+
+
+def _get() -> None:
+    global _problem
+    fresh = _home() / "new"
+    try:
+        shutil.rmtree(fresh, ignore_errors=True)
+        fresh.mkdir(parents=True)
+        if shutil.disk_usage(fresh).free < 400_000_000:
+            raise SourceError("There isn't enough free space. Free up about 400 MB and try again.")
+        for pack in _packs():
+            _fetch(pack, fresh)
+        shutil.rmtree(_folder(), ignore_errors=True)
+        fresh.rename(_folder())
+        for old in _home().iterdir():
+            if old != _folder():
+                shutil.rmtree(old, ignore_errors=True) if old.is_dir() else _delete(old)
+    except SourceError as exc:
+        _problem = str(exc)
+    except httpx.HTTPError:
+        _problem = "The watermark remover couldn't be downloaded. Check your connection and try again."
+    except (OSError, zipfile.BadZipFile):
+        _problem = "The watermark remover couldn't be saved. Check your free space and try again."
+    finally:
+        shutil.rmtree(fresh, ignore_errors=True)
+        _getting.clear()
+
+
+def _fetch(pack: dict, folder: Path) -> None:
+    file, seen = folder / pack["file"], hashlib.sha256()
+    with httpx.stream("GET", HOME + pack["file"], timeout=httpx.Timeout(30, connect=25), follow_redirects=True) as answer, open(file, "wb") as out:
+        answer.raise_for_status()
+        for piece in answer.iter_bytes(1 << 16):
+            if _getting["stop"]:
+                raise SourceError("")
+            out.write(piece)
+            seen.update(piece)
+            _getting["done"] += len(piece)
+    if seen.hexdigest() != pack["sha256"]:
+        raise SourceError("The watermark remover arrived damaged. Try again.")
+    with zipfile.ZipFile(file) as opened:
+        for part in pack["parts"]:
+            opened.extract(part, folder)
+    _delete(file)
 
 
 def uninstall() -> dict:
-    global _loaded
+    global _problem
+    _problem = ""
+    if _getting:
+        _getting["stop"] = True
+        return status()
     with _fetching:
         if any(source.busy for source in _open.values()):
             raise SourceError("Wait until the watermark is removed, then try again.")
-        if _loaded:   # Windows can't delete a library in use
-            if sys.platform == "win32":
-                free = ctypes.windll.kernel32.FreeLibrary
-                free.argtypes = [ctypes.c_void_p]
-                free(_loaded._handle)
-            _loaded = None
-        shutil.rmtree(_folder(), ignore_errors=True)
+        _unload()
+        shutil.rmtree(_home(), ignore_errors=True)
     return status()
+
+
+class Tool:
+    """The add-on's library, and the network it runs."""
+
+    def __init__(self):
+        folder, whole, any_ = _folder(), ctypes.c_int, ctypes.c_void_p
+        for pack in _packs():   # checked again because these files are about to run
+            for part, wanted in pack["parts"].items():
+                with open(folder / part, "rb") as file:
+                    if _digest(file) != wanted:
+                        raise SourceError("The watermark remover is damaged. Uninstall it in Settings, then get it again.")
+        parts = _packs()[0]["parts"]
+        self.libraries = []
+        for part in sorted(parts, key=lambda name: (not name.startswith("msvcp140."), not name.startswith("msvcp"), "onnx" not in name)):
+            self.libraries.append(ctypes.CDLL(str(folder / part)))
+        runtime, tool = self.libraries[-2:]
+        tool.find.argtypes, tool.find.restype = [any_, whole, whole, whole, any_, any_, any_], whole
+        tool.space.argtypes, tool.space.restype = [whole, whole], whole
+        tool.prepare.argtypes, tool.prepare.restype = [any_, whole, whole, any_], whole
+        tool.fill.argtypes, tool.fill.restype = [any_, any_, any_, whole], None
+        path = ctypes.c_wchar_p if sys.platform == "win32" else ctypes.c_char_p
+        tool.brain_open.argtypes, tool.brain_open.restype = [any_, any_, path, whole], ctypes.c_char_p
+        tool.brain_close.argtypes, tool.brain_close.restype = [any_], None
+        tool.paint_space.argtypes, tool.paint_space.restype = [whole, whole], whole
+        tool.paint_prepare.argtypes, tool.paint_prepare.restype = [any_, any_, whole, whole, any_], None
+        tool.paint_room.argtypes, tool.paint_room.restype = [any_, whole], whole
+        tool.paint.argtypes, tool.paint.restype = [any_, any_, any_, whole, whole, whole, any_], whole
+        runtime.OrtGetApiBase.restype = any_
+        self.runtime, self.library = runtime, tool
+        self.brain, self.used, self.failed = None, time.time(), False
+        self.lock = threading.Lock()
+
+    def think(self):
+        """The network, ready to paint; None if this device can't hold it, so the simpler filling takes over."""
+        with self.lock:
+            self.used = time.time()
+            if not self.brain and not self.failed:
+                _full_speed()
+                brain, model = ctypes.create_string_buffer(self.library.brain_size()), str(_folder() / "model.onnx")
+                threads = max(1, min((os.cpu_count() or 2) - 1, 8 if sys.platform == "win32" else 4))   # one core stays free, so the device still responds
+                wrong = self.library.brain_open(brain, self.runtime.OrtGetApiBase(), model if sys.platform == "win32" else os.fsencode(model), threads)
+                if wrong:
+                    self.failed = True
+                    self.library.brain_close(brain)
+                    print("CLEANER", wrong.decode(errors="replace"), file=sys.stderr, flush=True)
+                else:
+                    self.brain = brain
+            return self.brain
+
+    def rest(self) -> None:
+        with self.lock:
+            if self.brain:
+                self.library.brain_close(self.brain)
+                self.brain = None
+
+
+def _digest(file) -> str:
+    seen = hashlib.sha256()
+    while piece := file.read(1 << 20):
+        seen.update(piece)
+    return seen.hexdigest()
+
+
+def _full_speed() -> None:
+    """Windows runs programs without a window on its slow cores, which makes this take more than twice as long."""
+    if sys.platform != "win32":
+        return
+    class Throttling(ctypes.Structure):
+        _fields_ = [("version", ctypes.c_ulong), ("control", ctypes.c_ulong), ("state", ctypes.c_ulong)]
+    wish, kernel = Throttling(1, 1, 0), ctypes.windll.kernel32
+    kernel.GetCurrentProcess.restype = ctypes.c_void_p
+    kernel.SetProcessInformation(ctypes.c_void_p(kernel.GetCurrentProcess()), 4, ctypes.byref(wish), ctypes.sizeof(wish))
 
 
 _loaded = None
 
 
-def _tool():
+def _tool() -> Tool:
     global _loaded
     with _fetching:
         if not _loaded:
-            path = _library()
-            if not path or not path.exists():
+            if not _installed():
                 raise SourceError("Get the watermark remover in Settings first.")
-            # Checked again because this file is about to run.
-            if hashlib.sha256(path.read_bytes()).hexdigest() != _entry()["sha256"]:
-                _delete(path)
-                raise SourceError("The watermark remover is damaged. Get it again in Settings.")
-            tool, whole, any_ = ctypes.CDLL(str(path)), ctypes.c_int, ctypes.c_void_p
-            tool.find.argtypes, tool.find.restype = [any_, whole, whole, whole, any_, any_, any_], whole
-            tool.space.argtypes, tool.space.restype = [whole, whole], whole
-            tool.prepare.argtypes, tool.prepare.restype = [any_, whole, whole, any_], whole
-            tool.fill.argtypes, tool.fill.restype = [any_, any_, any_, whole], None
-            _loaded = tool
+            _loaded = Tool()
+        _loaded.used = time.time()
         return _loaded
+
+
+def _unload() -> None:
+    global _loaded
+    if not _loaded:
+        return
+    _loaded.rest()
+    if sys.platform == "win32":   # Windows can't delete a library in use
+        free = ctypes.windll.kernel32.FreeLibrary
+        free.argtypes = [ctypes.c_void_p]
+        for library in reversed(_loaded.libraries):
+            free(library._handle)
+    _loaded = None
 
 
 def _delete(path: Path) -> None:
@@ -256,6 +378,8 @@ def get(source_id: str) -> Source:
 
 
 def sweep(current: Source | None = None) -> None:
+    if _loaded and time.time() - _loaded.used > 90 and not any(source.busy for source in _open.values()):
+        _loaded.rest()   # the network holds a few hundred MB
     for source in list(_open.values()):
         if not source.busy and source.sampled.is_set() and (current and source is not current or time.time() - source.used > 3600):
             _open.pop(source.id, None)
@@ -284,8 +408,9 @@ class Area:
         if w * h > wide * high * .4:
             raise SourceError("That box covers too much of the picture. Draw it closer around the watermark.")
         edge = max(48, min(max(w, h) // 2, 160))
-        self.x, self.y = max(x - edge, 0) // 2 * 2, max(y - edge, 0) // 2 * 2
-        self.w, self.h = min(x + w + edge, wide) - self.x, min(y + h + edge, high) - self.y
+        self.w, self.h = min(max(w + 2 * edge, 256), wide), min(max(h + 2 * edge, 256), high)
+        self.x = min(max(x + w // 2 - self.w // 2, 0), wide - self.w) // 2 * 2
+        self.y = min(max(y + h // 2 - self.h // 2, 0), high - self.h) // 2 * 2
         self.w, self.h = max(self.w // 2 * 2, 2), max(self.h // 2 * 2, 2)
         k = min(1.0, (TILE / (self.w * self.h)) ** .5)
         self.tw, self.th = max(int(self.w * k) // 2 * 2, 32), max(int(self.h * k) // 2 * 2, 32)
@@ -293,7 +418,7 @@ class Area:
         self.box = (left, top, min(round(w * self.tw / self.w) + 1, self.tw - left), min(round(h * self.th / self.h) + 1, self.th - top))
         self.cut = f"crop={self.w}:{self.h}:{self.x}:{self.y}"
 
-    def prepare(self, source: Source, tool) -> None:
+    def prepare(self, source: Source, tool: Tool, brain) -> None:
         size, frames = self.tw * self.th, b""
         source.sampled.wait(120)
         if len(list(source.folder.glob("s*.jpg"))) >= 5:
@@ -301,9 +426,15 @@ class Area:
                           f"{self.cut},scale={self.tw}:{self.th}:flags=area,format=rgb24", "-f", "rawvideo", "-")
         count = len(frames) // (size * 3)
         mask, spare = ctypes.create_string_buffer(size), ctypes.create_string_buffer(size * 5)
-        self.exact = tool.find(frames, count, self.tw, self.th, (ctypes.c_int * 4)(*self.box), mask, spare)
-        self.memory = ctypes.create_string_buffer(tool.space(self.tw, self.th))
-        tool.prepare(self.memory, self.tw, self.th, mask)
+        library = tool.library
+        self.exact = library.find(frames, count, self.tw, self.th, (ctypes.c_int * 4)(*self.box), mask, spare)
+        if brain:
+            self.memory = ctypes.create_string_buffer(library.paint_space(self.tw, self.th))
+            library.paint_prepare(self.memory, brain, self.tw, self.th, mask)
+            self.room = ctypes.create_string_buffer(library.paint_room(self.memory, CHUNK))
+        else:
+            self.memory = ctypes.create_string_buffer(library.space(self.tw, self.th))
+            library.prepare(self.memory, self.tw, self.th, mask)
 
 
 def _areas(source: Source, boxes) -> list[Area]:
@@ -339,9 +470,10 @@ def _graphs(source: Source, areas: list[Area], finish: str) -> tuple[str, str, i
 def _clean(source: Source, areas: list[Area], start: list, limit: list, finish: str, output: list, each=None) -> None:
     """Run both ffmpegs with the add-on between them. each(n) is called after every frame."""
     tool = _tool()
+    brain = tool.think()
     source.used = time.time()
     with ThreadPoolExecutor(min(len(areas), os.cpu_count() or 1)) as pool:
-        list(pool.map(lambda area: area.prepare(source, tool), areas))
+        list(pool.map(lambda area: area.prepare(source, tool, brain), areas))
         cut, back, wide, high = _graphs(source, areas, finish)
         log = source.folder / f"{uuid.uuid4().hex}.log"
         with open(log, "wb") as errors:
@@ -351,21 +483,36 @@ def _clean(source: Source, areas: list[Area], start: list, limit: list, finish: 
                                               "-framerate", source.rate, "-i", "pipe:0", *limit, "-filter_complex", back, "-map", "[v]", *output),
                                       stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=errors)
             whole, count = wide * high * 3, 0
-            out = ctypes.create_string_buffer(wide * high * 4)
+            out = ctypes.create_string_buffer(whole // 3 * 4 * CHUNK)
             tops = [sum(a.th for a in areas[:n]) for n in range(len(areas))]
+
+            def rebuild(area: Area, top: int, frames: int, here: int) -> None:
+                start, to = here + top * wide * 3, ctypes.addressof(out) + top * wide * 4
+                if brain:
+                    if not tool.library.paint(area.memory, start, to, wide, whole, frames, area.room):
+                        raise SourceError("The watermark couldn't be removed. Your device may be low on memory: close other apps and try again.")
+                else:
+                    for n in range(frames):
+                        tool.library.fill(area.memory, start + n * whole, to + n * (whole // 3 * 4), wide)
+
             try:
                 while True:
-                    picture = reader.stdout.read(whole)
-                    if len(picture) < whole:
+                    picture = reader.stdout.read(whole * CHUNK)
+                    frames = len(picture) // whole
+                    if not frames:
                         break
                     here = ctypes.cast(picture, ctypes.c_void_p).value
-                    list(pool.map(lambda pair: tool.fill(pair[0].memory, here + pair[1] * wide * 3, ctypes.addressof(out) + pair[1] * wide * 4, wide),
-                                  zip(areas, tops)))
+                    if brain:      # one at a time: the network already uses every fast core, and its memory
+                        for area, top in zip(areas, tops):
+                            rebuild(area, top, frames, here)
+                    else:
+                        list(pool.map(lambda pair: rebuild(*pair, frames, here), zip(areas, tops)))
+                    tool.used = time.time()
                     try:
-                        writer.stdin.write(out)
+                        writer.stdin.write(memoryview(out)[:frames * (whole // 3 * 4)])
                     except OSError:   # it had enough, or it failed: its exit code tells which
                         break
-                    count += 1
+                    count += frames
                     if each:
                         each(count)
                 try:

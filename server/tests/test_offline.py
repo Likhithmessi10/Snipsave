@@ -1,7 +1,9 @@
 """Fast checks that need no network."""
 import base64
+import json
 import struct
 import subprocess
+import threading
 import time
 from pathlib import Path
 
@@ -317,27 +319,70 @@ def test_no_android_app_before_the_first_release():
 
 # ------------------------------------------------------------ watermark remover
 
-@pytest.fixture
-def remover(tmp_path, monkeypatch):
-    """The add-on as built by cleaner/build.py, installed from a pretend GitHub."""
-    from app import clean
+@pytest.fixture(scope="session")
+def github():
+    """The add-on as built by cleaner/build.py, on a pretend GitHub."""
+    import functools
+    import http.server
     built = Path(__file__).parents[2] / "cleaner" / "dist"
-    if not built.is_dir() or not clean._entry():
+    if not (built / "cleaner-model.zip").exists():
         pytest.skip("run cleaner/build.py first")
-    monkeypatch.setenv("UPDATE_DIR", str(tmp_path / "updates"))
+
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        fetched = []
+
+        def log_message(self, *_):
+            self.fetched.append(self.path)
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(built)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    server.fetched, server.home = Quiet.fetched, f"http://127.0.0.1:{server.server_port}/"
+    yield server
+    server.shutdown()
+
+
+def use(monkeypatch, github, tmp_path, home):
+    from app import clean
+    if not clean._packs():
+        pytest.skip("not for this computer")
+    monkeypatch.setenv("UPDATE_DIR", str(home / "updates"))
+    monkeypatch.setattr(clean, "HOME", github.home)
     monkeypatch.setattr(jobs, "DATA", tmp_path / "work")
     jobs.DATA.mkdir()
-    fetched = []
+    return clean
 
-    def get(url, **_):
-        fetched.append(url)
-        return httpx.Response(200, content=(built / url.rsplit("/", 1)[1]).read_bytes(), request=httpx.Request("GET", url))
 
-    monkeypatch.setattr(clean.httpx, "get", get)
-    clean.fetched = fetched
+@pytest.fixture
+def remover(github, tmp_path, monkeypatch):
+    clean = use(monkeypatch, github, tmp_path, tmp_path)
+    clean._unload()
     yield clean
     clean._open.clear()
+    got(clean)
     clean.uninstall()
+
+
+@pytest.fixture(scope="session")
+def shelf(tmp_path_factory):
+    return tmp_path_factory.mktemp("cleaner")
+
+
+@pytest.fixture
+def ready(github, tmp_path, monkeypatch, shelf):
+    """Installed once and kept, because it's big."""
+    clean = use(monkeypatch, github, tmp_path, shelf)
+    clean.install()
+    assert got(clean)["installed"], clean.status()
+    yield clean
+    clean._open.clear()
+
+
+def got(clean):
+    for _ in range(600):
+        if clean.status()["progress"] is None:
+            break
+        time.sleep(0.05)
+    return clean.status()
 
 
 def marked(tmp_path, name, *more):
@@ -371,30 +416,82 @@ def ended(job):
     raise AssertionError("still running")
 
 
-def test_remover_is_only_there_when_asked_for(remover, tmp_path):
-    assert remover.status()["available"] and not remover.status()["installed"] and not remover.fetched
+def test_remover_is_only_there_when_asked_for(remover, github, tmp_path):
+    github.fetched.clear()
+    assert remover.status()["available"] and not remover.status()["installed"] and not remover.status()["older"]
     source = opened(remover, marked(tmp_path, ".mp4")[1])
     with pytest.raises(SourceError, match="Settings"):
         remover.submit(source, BLOCK)
-    assert remover.install()["installed"] and remover.install()["installed"] and len(remover.fetched) == 1
+    assert not github.fetched
+    assert remover.install()["progress"] is not None and remover.install()["progress"] is not None
+    assert got(remover)["installed"] and len(github.fetched) == 2
     remover._tool()
-    assert not remover.uninstall()["installed"]
+    assert not remover.uninstall()["installed"] and not remover._home().exists()
+
+
+def test_older_remover_is_replaced(remover):
+    remover._home().mkdir(parents=True)
+    (remover._home() / "1-cleaner-windows-x64.dll").write_bytes(b"old")
+    assert remover.status()["older"] and not remover.status()["installed"]
+    remover.install()
+    assert got(remover)["installed"] and [f.name for f in remover._home().iterdir()] == [str(remover.ABOUT["version"])]
 
 
 def test_damaged_remover_is_refused(remover, monkeypatch):
-    monkeypatch.setattr(remover.httpx, "get", lambda url, **_: httpx.Response(200, content=b"no", request=httpx.Request("GET", url)))
-    with pytest.raises(SourceError, match="damaged"):
-        remover.install()
-    assert not remover.status()["installed"]
-
-
-def test_watermark_is_removed_from_video(remover, tmp_path):
-    plain, stamped = marked(tmp_path, ".mp4")
+    about = json.loads(json.dumps(remover.ABOUT))
+    about["model"]["sha256"] = "0" * 64
+    monkeypatch.setattr(remover, "ABOUT", about)
     remover.install()
-    source = opened(remover, stamped)
+    assert "damaged" in got(remover)["problem"] and not remover.status()["installed"] and not any(remover._home().iterdir())
+
+
+def test_unreachable_or_cancelled_remover_leaves_nothing(remover, monkeypatch):
+    remover.install()
+    remover.uninstall()
+    assert not got(remover)["installed"] and not remover.status()["problem"]
+    monkeypatch.setattr(remover, "HOME", "http://127.0.0.1:9/")
+    remover.install()
+    assert "connection" in got(remover)["problem"] and not any(remover._home().iterdir())
+
+
+def test_changed_remover_is_not_run(remover):
+    remover.install()
+    got(remover)
+    with open(remover._folder() / "model.onnx", "r+b") as file:
+        file.write(b"changed")
+    with pytest.raises(SourceError, match="damaged"):
+        remover._tool()
+
+
+def test_two_marks_and_a_box_drawn_too_small(ready, tmp_path):
+    path = tmp_path / "two.mp4"
+    block = ",drawbox=x=%d:y=%d:w=60:h=60:color=%s:t=fill"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=640x360:d=2:r=15", "-vf", "hue=s=0,boxblur=12:2,scroll=h=0.01,format=yuv420p"
+                    + block % (60, 60, "red") + block % (500, 240, "lime"), "-c:v", "libx264", "-crf", "12", str(path)], check=True)
+    boxes = [{"x": (x + 5) / 640, "y": (y + 5) / 360, "w": 50 / 640, "h": 50 / 360} for x, y in ((60, 60), (500, 240))]
+    job = ended(ready.submit(opened(ready, path), boxes))
+    assert job.status == "done", job.error
+    for x, y, channel in ((60, 60, 0), (500, 240, 1)):
+        seen = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(job.file), "-vf", f"crop=70:70:{x - 4}:{y - 4}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"])
+        left = sum(p[channel] - p[2] > 60 for p in zip(seen[::3], seen[1::3], seen[2::3]))
+        assert left * 3 / len(seen) < .001, (x, left * 3 / len(seen))
+
+
+def test_simpler_filling_when_the_network_does_not_fit(ready, tmp_path, monkeypatch):
+    plain, stamped = marked(tmp_path, ".mp4")
+    monkeypatch.setattr(ready.Tool, "think", lambda self: None)
+    job = ended(ready.submit(opened(ready, stamped), BLOCK))
+    assert job.status == "done", job.error
+    after, truth = pixels(job.file), pixels(plain)
+    assert len(after) == len(truth) and sum(abs(a - b) for a, b in zip(after[::7], truth[::7])) / len(truth[::7]) < 6
+
+
+def test_watermark_is_removed_from_video(ready, tmp_path):
+    plain, stamped = marked(tmp_path, ".mp4")
+    source = opened(ready, stamped)
     assert (source.width, source.height, source.rate) == (320, 180, "30") and 2.9 < source.duration < 3.2
-    assert source.frame(1)[:2] == b"\xff\xd8" and remover.preview(source, BLOCK, 1)[:2] == b"\xff\xd8"
-    job = ended(remover.submit(source, BLOCK + [{"x": .1, "y": .6, "w": .1, "h": .1}]))
+    assert source.frame(1)[:2] == b"\xff\xd8" and ready.preview(source, BLOCK, 1)[:2] == b"\xff\xd8"
+    job = ended(ready.submit(source, BLOCK + [{"x": .1, "y": .6, "w": .1, "h": .1}]))
     assert job.status == "done", job.error
     assert job.file.name == "marked (clean).mp4" and not source.busy
     before, after, truth = pixels(stamped), pixels(job.file), pixels(plain)
@@ -406,35 +503,33 @@ def test_watermark_is_removed_from_video(remover, tmp_path):
 
 
 @pytest.mark.parametrize("ending", [".jpg", ".png", ".webp"])
-def test_watermark_is_removed_from_photos(remover, tmp_path, ending):
+def test_watermark_is_removed_from_photos(ready, tmp_path, ending):
     plain, stamped = marked(tmp_path, ending, "-frames:v", "1", "-update", "1")
-    remover.install()
-    job = ended(remover.submit(opened(remover, stamped), BLOCK))
+    job = ended(ready.submit(opened(ready, stamped), BLOCK))
     assert job.status == "done", job.error
     assert job.file.name == f"marked (clean){'.png' if ending == '.webp' else ending}"
     after, truth = pixels(job.file), pixels(plain)
     assert sum(abs(a - b) for a, b in zip(after, truth)) / len(truth) < 8
 
 
-def test_unusable_marks_are_explained(remover, tmp_path):
-    remover.install()
-    source = opened(remover, marked(tmp_path, ".mp4")[1])
+def test_unusable_marks_are_explained(ready, tmp_path):
+    source = opened(ready, marked(tmp_path, ".mp4")[1])
     for boxes in (None, [], BLOCK * 7, [{"x": 0, "y": 0, "w": 1, "h": 1}], [{"x": .5, "y": .5, "w": .001, "h": .1}]):
         with pytest.raises(SourceError):
-            remover.submit(source, boxes)
+            ready.submit(source, boxes)
     with pytest.raises(ValueError):
-        remover.submit(source, [{"x": -1, "y": 0, "w": .1, "h": .1}])
+        ready.submit(source, [{"x": -1, "y": 0, "w": .1, "h": .1}])
     with pytest.raises(SourceError, match="videos and photos"):
-        remover.receive("song.mp3", None, 5)
+        ready.receive("song.mp3", None, 5)
 
 
-def test_stopping_the_remover_leaves_nothing(remover, tmp_path):
-    remover.install()
-    source = opened(remover, marked(tmp_path, ".mp4")[1])
-    job = remover.submit(source, BLOCK)
+def test_stopping_the_remover_leaves_nothing(ready, tmp_path):
+    source = opened(ready, marked(tmp_path, ".mp4")[1])
+    job = ready.submit(source, BLOCK)
     job.cancel.set()
     assert ended(job).status == "cancelled" and not job.folder.exists()
     source.sampled.wait(20)
     source.used = 0
-    remover.sweep()
-    assert not source.folder.exists()
+    ready._tool().used = 0
+    ready.sweep()
+    assert not source.folder.exists() and not ready._tool().brain

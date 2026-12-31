@@ -101,12 +101,13 @@ at 1080p.
 ### Remove a watermark
 
 This is optional and not part of the app until you ask for it: under **Settings**, press **Get** next to *Watermark
-remover* (a download of about 20 KB). Then press the eraser next to a video or photo in your **Library**, drag a box
+remover* (a download of about 60 MB). Then press the eraser next to a video or photo in your **Library**, drag a box
 around each watermark, and press **Preview** to see the result before saving. Your original stays as it is.
 
-It works by comparing frames to find the exact shape of the mark, then filling only that from the picture around it. Text
-and small logos come out best. What a big sticker covered can only be guessed, so faces and detail behind one won't
-be the real thing. Use it on your own videos, or ones you have permission to edit.
+It compares frames to find the exact shape of the mark, then an AI model on your device paints what was behind it; nothing is
+uploaded. Text and small logos come out best. What a big sticker covered can only be guessed, so faces and detail behind one
+won't be the real thing. It takes a while: from a few times the length of a calm video on a computer to much longer for busy
+scenes on a phone. Use it on your own videos, or ones you have permission to edit.
 
 ## Questions
 
@@ -186,7 +187,8 @@ share a changed version, share its source under the same license.
 ## Thanks
 
 Built on [yt-dlp](https://github.com/yt-dlp/yt-dlp), [FFmpeg](https://ffmpeg.org), [QuickJS-ng](https://github.com/quickjs-ng/quickjs) and
-[youtubedl-android](https://github.com/JunkFood02/youtubedl-android). The apps include FFmpeg and youtubedl-android, which are under
+[youtubedl-android](https://github.com/JunkFood02/youtubedl-android). The watermark remover uses
+[LaMa](https://github.com/advimman/lama) (Apache 2.0) and [ONNX Runtime](https://onnxruntime.ai) (MIT). The apps include FFmpeg and youtubedl-android, which are under
 the GPL-3.0 license. The film in the pictures is [Big Buck Bunny](https://peach.blender.org), © Blender Foundation, CC BY 3.0.
 
 <div align="center">

@@ -56,7 +56,7 @@ $text = "$($about.notes)`n`n| Your device | Download |`n|---|---|`n| **Windows 1
 # The optional watermark remover has a release of its own. It has to be there before an app that asks for it.
 $cleaner = [IO.File]::ReadAllText((Join-Path $root 'server\app\cleaner.json')) | ConvertFrom-Json
 $extra = "cleaner-$($cleaner.version)"
-$wanted = @($cleaner.files.PSObject.Properties.Value)
+$wanted = @($cleaner.files.PSObject.Properties.Value) + $cleaner.model
 $there = & $gh release view $extra --repo $repo --json assets 2>$null
 if ($LASTEXITCODE -eq 0) {
     $assets = ($there | ConvertFrom-Json).assets

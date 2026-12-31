@@ -234,10 +234,10 @@ if (window.SnipsaveNative?.desktop) document.documentElement.classList.add('desk
   <section id="clean" hidden>
     <div id="cleanLoading" aria-live="polite"><div class="ghost tall"></div><div class="ghost short"></div><span class="hush">Opening the file</span></div>
     <div id="cleaner" hidden>
-      <div id="canvas"><img id="frame" alt="" draggable="false"><div id="marks"></div></div>
+      <div id="canvas"><img id="frame" alt="" draggable="false"><div id="marks"></div><canvas id="lens" width="264" height="264" aria-hidden="true" hidden></canvas></div>
       <label id="cleanTimeBox"><span class="hush">Moment in the video</span><input type="range" id="cleanTime" min="0" step="0.1"></label>
       <div class="heading"><div><h1>Remove watermarks</h1><p id="cleanHint" aria-live="polite"></p></div></div>
-      <div class="row tools"><button id="addMark" class="text" type="button">Add a box</button><button id="tryClean" class="pill" type="button">Preview</button></div>
+      <div class="row tools"><button id="addMark" class="text" type="button">Add a box</button><button id="dropMark" class="text" type="button" hidden>Delete box</button><button id="tryClean" class="pill" type="button">Preview</button></div>
       <div class="dock"><button id="runClean" class="main" type="button">Remove and save a copy</button></div>
     </div>
   </section>
