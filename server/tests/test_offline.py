@@ -3,7 +3,9 @@ import base64
 import struct
 import subprocess
 import time
+from pathlib import Path
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -311,3 +313,128 @@ def test_no_android_app_before_the_first_release():
     with TestClient(main.app) as client:
         main.app.state.http = main.httpx.AsyncClient(transport=main.httpx.MockTransport(lambda _: main.httpx.Response(404)))
         assert client.get("/api/app").json() == {}
+
+
+# ------------------------------------------------------------ watermark remover
+
+@pytest.fixture
+def remover(tmp_path, monkeypatch):
+    """The add-on as built by cleaner/build.py, installed from a pretend GitHub."""
+    from app import clean
+    built = Path(__file__).parents[2] / "cleaner" / "dist"
+    if not built.is_dir() or not clean._entry():
+        pytest.skip("run cleaner/build.py first")
+    monkeypatch.setenv("UPDATE_DIR", str(tmp_path / "updates"))
+    monkeypatch.setattr(jobs, "DATA", tmp_path / "work")
+    jobs.DATA.mkdir()
+    fetched = []
+
+    def get(url, **_):
+        fetched.append(url)
+        return httpx.Response(200, content=(built / url.rsplit("/", 1)[1]).read_bytes(), request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(clean.httpx, "get", get)
+    clean.fetched = fetched
+    yield clean
+    clean._open.clear()
+    clean.uninstall()
+
+
+def marked(tmp_path, name, *more):
+    """Moving stripes with a white block that stays put, and the same without the block."""
+    made = []
+    for mark in ("", ",drawbox=x=200:y=40:w=60:h=30:color=white:t=fill"):
+        path = tmp_path / f"{'marked' if mark else 'plain'}{name}"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "gradients=s=320x180:d=3:r=30:speed=0.05:c0=navy:c1=teal:x0=0:y0=0:x1=320:y1=180:seed=4",
+                        *(["-f", "lavfi", "-i", "sine=d=3"] if not more else []), "-vf", "format=yuv420p" + mark, *(more or ["-c:a", "aac", "-shortest"]), str(path)], check=True)
+        made.append(path)
+    return made
+
+
+def pixels(path):
+    return subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(path), "-vf", "crop=60:30:200:40", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"])
+
+
+def opened(clean, path):
+    with open(path, "rb") as body:
+        return clean.receive(path.name, body, path.stat().st_size)
+
+
+BLOCK = [{"x": 190 / 320, "y": 30 / 180, "w": 80 / 320, "h": 50 / 180}]
+
+
+def ended(job):
+    for _ in range(600):
+        if job.status not in ("queued", "running"):
+            return job
+        time.sleep(0.05)
+    raise AssertionError("still running")
+
+
+def test_remover_is_only_there_when_asked_for(remover, tmp_path):
+    assert remover.status()["available"] and not remover.status()["installed"] and not remover.fetched
+    source = opened(remover, marked(tmp_path, ".mp4")[1])
+    with pytest.raises(SourceError, match="Settings"):
+        remover.submit(source, BLOCK)
+    assert remover.install()["installed"] and remover.install()["installed"] and len(remover.fetched) == 1
+    remover._tool()
+    assert not remover.uninstall()["installed"]
+
+
+def test_damaged_remover_is_refused(remover, monkeypatch):
+    monkeypatch.setattr(remover.httpx, "get", lambda url, **_: httpx.Response(200, content=b"no", request=httpx.Request("GET", url)))
+    with pytest.raises(SourceError, match="damaged"):
+        remover.install()
+    assert not remover.status()["installed"]
+
+
+def test_watermark_is_removed_from_video(remover, tmp_path):
+    plain, stamped = marked(tmp_path, ".mp4")
+    remover.install()
+    source = opened(remover, stamped)
+    assert (source.width, source.height, source.rate) == (320, 180, "30") and 2.9 < source.duration < 3.2
+    assert source.frame(1)[:2] == b"\xff\xd8" and remover.preview(source, BLOCK, 1)[:2] == b"\xff\xd8"
+    job = ended(remover.submit(source, BLOCK + [{"x": .1, "y": .6, "w": .1, "h": .1}]))
+    assert job.status == "done", job.error
+    assert job.file.name == "marked (clean).mp4" and not source.busy
+    before, after, truth = pixels(stamped), pixels(job.file), pixels(plain)
+    assert len(after) == len(truth)            # not a frame lost
+    off = [sum(abs(a - b) for a, b in zip(x[::7], truth[::7])) / len(truth[::7]) for x in (before, after)]
+    assert off[0] > 100 and off[1] < 6, off
+    said = subprocess.run(["ffmpeg", "-i", str(job.file)], capture_output=True, text=True).stderr
+    assert "Audio: aac" in said
+
+
+@pytest.mark.parametrize("ending", [".jpg", ".png", ".webp"])
+def test_watermark_is_removed_from_photos(remover, tmp_path, ending):
+    plain, stamped = marked(tmp_path, ending, "-frames:v", "1", "-update", "1")
+    remover.install()
+    job = ended(remover.submit(opened(remover, stamped), BLOCK))
+    assert job.status == "done", job.error
+    assert job.file.name == f"marked (clean){'.png' if ending == '.webp' else ending}"
+    after, truth = pixels(job.file), pixels(plain)
+    assert sum(abs(a - b) for a, b in zip(after, truth)) / len(truth) < 8
+
+
+def test_unusable_marks_are_explained(remover, tmp_path):
+    remover.install()
+    source = opened(remover, marked(tmp_path, ".mp4")[1])
+    for boxes in (None, [], BLOCK * 7, [{"x": 0, "y": 0, "w": 1, "h": 1}], [{"x": .5, "y": .5, "w": .001, "h": .1}]):
+        with pytest.raises(SourceError):
+            remover.submit(source, boxes)
+    with pytest.raises(ValueError):
+        remover.submit(source, [{"x": -1, "y": 0, "w": .1, "h": .1}])
+    with pytest.raises(SourceError, match="videos and photos"):
+        remover.receive("song.mp3", None, 5)
+
+
+def test_stopping_the_remover_leaves_nothing(remover, tmp_path):
+    remover.install()
+    source = opened(remover, marked(tmp_path, ".mp4")[1])
+    job = remover.submit(source, BLOCK)
+    job.cancel.set()
+    assert ended(job).status == "cancelled" and not job.folder.exists()
+    source.sampled.wait(20)
+    source.used = 0
+    remover.sweep()
+    assert not source.folder.exists()

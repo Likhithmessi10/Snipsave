@@ -16,7 +16,7 @@ for extra in ("bin", "share"):
     shutil.rmtree(packages / extra, ignore_errors=True)
 shutil.copytree(ROOT / "web", BUILD / "web", ignore=shutil.ignore_patterns("site"))
 (BUILD / "app").mkdir()
-for name in ("__init__.py", "sources.py", "jobs.py"):
+for name in ("__init__.py", "sources.py", "jobs.py", "clean.py", "cleaner.json"):
     shutil.copy(ROOT / "server" / "app" / name, BUILD / "app" / name)
 shutil.copy(HERE / "phone_server.py", BUILD)
 

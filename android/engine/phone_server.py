@@ -67,7 +67,7 @@ pick_engine()
 import httpx  # noqa: E402
 import yt_dlp  # noqa: E402
 
-from app import jobs, sources  # noqa: E402
+from app import clean, jobs, sources  # noqa: E402
 
 
 def update_engine() -> None:
@@ -178,6 +178,19 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(jobs.submit(self.job_request(self.body())).view())
         if method == "GET" and len(parts) == 3 and parts[0] == "media":
             return self.media(parts[1], parts[2], int((query.get("item") or ["0"])[0]))
+        if parts == ["cleaner"]:
+            return self.reply({"GET": clean.status, "POST": clean.install, "DELETE": clean.uninstall}[method]())
+        if method == "POST" and parts == ["files"]:
+            return self.receive((query.get("name") or [""])[0])
+        if len(parts) == 3 and parts[0] == "files":
+            source = clean.get(parts[1])
+            if method == "GET" and parts[2] == "frame":
+                return self.picture(source.frame(float((query.get("t") or ["0"])[0])))
+            if method == "POST" and parts[2] in ("preview", "clean"):
+                wanted = self.body()
+                if parts[2] == "preview":
+                    return self.picture(clean.preview(source, wanted.get("areas"), float(wanted.get("t") or 0)))
+                return self.reply(clean.submit(source, wanted.get("areas")).view())
         if len(parts) >= 2 and parts[0] == "jobs":
             job = jobs.get(parts[1])
             if not job:
@@ -190,6 +203,23 @@ class Handler(BaseHTTPRequestHandler):
             if parts[2:] == ["file"] and method == "GET" and job.status == "done" and job.file.exists():
                 return self.send_file(job.file)
         raise Fail(404, "Not found.")
+
+    def receive(self, name):
+        """A saved file from the app itself, sent as it is."""
+        try:
+            source = clean.receive(name, self.rfile, int(self.headers.get("Content-Length") or 0))
+        except Exception:
+            self.close_connection = True   # part of the file may still be on its way
+            raise
+        self.reply(source.view())
+
+    def picture(self, data):
+        self.send_response(200)
+        self.send_header("Content-Type", "image/jpeg")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
 
     @staticmethod
     def job_request(data: dict) -> dict:
@@ -263,6 +293,7 @@ def main():
             traceback.print_exc()
         while True:
             jobs.sweep()
+            clean.sweep()
             time.sleep(60)
 
     jobs.sweep()

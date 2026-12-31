@@ -13,8 +13,8 @@ android {
         applicationId 'app.snipsave'
         minSdk 29
         targetSdk 34
-        versionCode 9
-        versionName '1.6.1'
+        versionCode 10
+        versionName '1.7'
         // Phones ask this address for new versions. Changing it strands every app already installed.
         buildConfigField 'String', 'UPDATE_URL', '"' + (project.findProperty('updateUrl') ?: 'https://github.com/Likhithmessi10/Snipsave/releases/latest/download/update.json') + '"'
     }

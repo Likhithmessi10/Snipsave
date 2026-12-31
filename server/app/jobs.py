@@ -13,6 +13,7 @@ import time
 import unicodedata
 import uuid
 import zipfile
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -52,6 +53,8 @@ class Job:
     created: float = field(default_factory=time.time)
     finished: float | None = None
     cancel: threading.Event = field(default_factory=threading.Event)
+    work: Callable[[Job], Path] | None = None   # what to do instead of a download
+    after: Callable[[], None] | None = None
 
     @property
     def folder(self) -> Path:
@@ -76,10 +79,18 @@ def get(job_id: str) -> Job | None:
 
 
 def submit(request: dict) -> Job:
+    validate(request)
+    return _start(Job(request))
+
+
+def submit_work(work: Callable[[Job], Path], after: Callable[[], None]) -> Job:
+    """A job that isn't a download. after() runs however it ends."""
+    return _start(Job({}, work=work, after=after))
+
+
+def _start(job: Job) -> Job:
     if sum(j.status in ("queued", "running") for j in _jobs.values()) >= MAX_ACTIVE:
         raise SourceError("The server is busy. Try again in a minute.")
-    validate(request)
-    job = Job(request)
     _jobs[job.id] = job
     _pool.submit(_run, job)
     return job
@@ -112,7 +123,7 @@ def _run(job: Job) -> None:
         job.check()
         job.status, job.stage = "running", "Starting"
         job.folder.mkdir(parents=True, exist_ok=True)
-        job.file = _produce(job)
+        job.file = (job.work or _produce)(job)
         job.status, job.stage, job.progress = "done", "Ready", 1.0
     except Cancelled:
         job.status, job.stage = "cancelled", "Cancelled"
@@ -124,6 +135,8 @@ def _run(job: Job) -> None:
             job.error = str(exc) if isinstance(exc, SourceError) else sources.friendly_error(exc)
     finally:
         job.finished = time.time()
+        if job.after:
+            job.after()
         if job.status != "done":
             shutil.rmtree(job.folder, ignore_errors=True)
 

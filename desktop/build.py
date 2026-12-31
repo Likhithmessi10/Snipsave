@@ -84,7 +84,7 @@ def main() -> None:
     shutil.rmtree(engine / "packages" / "bin", ignore_errors=True)
     shutil.copytree(ROOT / "web", engine / "web", ignore=shutil.ignore_patterns("site", "sw.js"))
     (engine / "app").mkdir()
-    for name in ("__init__.py", "sources.py", "jobs.py"):
+    for name in ("__init__.py", "sources.py", "jobs.py", "clean.py", "cleaner.json"):
         shutil.copy(ROOT / "server" / "app" / name, engine / "app" / name)
     shutil.copy(ROOT / "android" / "engine" / "phone_server.py", engine)
 

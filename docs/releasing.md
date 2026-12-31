@@ -28,12 +28,22 @@ notify anyone.
 - **Back up `android/signing/`** somewhere private. Without that key phones refuse updates, and everyone would have to
   uninstall first. Never share or commit it; `.gitignore` keeps it out.
 
+## The watermark remover
+
+It isn't inside the apps. Each device fetches its own small file from the GitHub release `cleaner-1`, and only accepts the
+exact file recorded in `server/app/cleaner.json`. `publish-release.ps1` creates that release when it doesn't exist yet;
+never delete or change it.
+
+To change `cleaner/clean.c`: raise `VERSION` in `cleaner/build.py`, run
+`server\.venv\Scripts\python cleaner\build.py`, then release the apps as usual.
+
 ## Where things are
 
 | Folder | What it holds |
 |---|---|
 | `web/` | The page every version shows |
 | `server/app/` | Reading links, downloading and cutting (`sources.py`, `jobs.py`), plus the website's server |
+| `cleaner/` | The optional watermark remover; `server/app/clean.py` uses it |
 | `desktop/` | The Windows window (`Snipsave.cs`), its installer and `build.py` |
 | `android/` | The Android app, and `engine/phone_server.py`, which both apps run on the device |
 

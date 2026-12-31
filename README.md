@@ -40,6 +40,7 @@ Pick the quality, trim the clip, keep the post. No ads, no account, no server.
 | 💬 **Keep the post** | Save an X video *inside* its post, or the post itself as an image |
 | ⚡ **Quick card** | Copy a link (Windows) or tap Share (Android), and a small card saves it over whatever you're doing |
 | 🎵 **MP3** | Take only the sound, from a whole video or a clip |
+| 🧽 **Watermark remover** | An optional extra: box a logo, username or sticker, preview, and save a clean copy |
 | 📚 **Library** | Find, open and share what you saved |
 | 🔄 **Updates itself** | The app tells you when a new version is out and installs it when you agree |
 | 🔒 **Private** | Downloads run on your own device. There is no Snipsave server and no tracking |
@@ -97,6 +98,16 @@ at 1080p.
 | **Windows** | `Downloads\Snipsave` |
 | **Android** | `Movies`, `Music` or `Pictures`, in a `Snipsave` folder |
 
+### Remove a watermark
+
+This is optional and not part of the app until you ask for it: under **Settings**, press **Get** next to *Watermark
+remover* (a download of about 20 KB). Then press the eraser next to a video or photo in your **Library**, drag a box
+around each watermark, and press **Preview** to see the result before saving. Your original stays as it is.
+
+It works by comparing frames to find the exact shape of the mark, then filling only that from the picture around it. Text
+and small logos come out best. What a big sticker covered can only be guessed, so faces and detail behind one won't
+be the real thing. Use it on your own videos, or ones you have permission to edit.
+
 ## Questions
 
 <details>
@@ -132,7 +143,7 @@ converted to a format that plays almost everywhere. On phones, YouTube clips are
 <details>
 <summary><b>Does it contact anyone else?</b></summary>
 
-It talks to the site you paste a link from, to GitHub for new versions, and to PyPI to keep yt-dlp current. Details of X posts
+It talks to the site you paste a link from, to GitHub for new versions and the watermark remover, and to PyPI to keep yt-dlp current. Details of X posts
 come from the free service `api.fxtwitter.com`.
 </details>
 

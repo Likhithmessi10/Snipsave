@@ -2,6 +2,7 @@ import { parseTime, formatTime } from './time.js';
 import { Player } from './player.js';
 import { $, native, desktop, phone, tell, icon, make, mb, api, options, mediaOf, kindsOf, usualQuality, postCard, jobBody, postImage, saveImage,
   smallPicture, progressText, saveFailed, SITES, RULES, hasQuality, ruleFor, setRule, ruleText } from './common.js';
+import { setUp, cleanable, openCleaner, fileReady, closeCleaner } from './clean.js';
 
 const player = new Player($('player'));
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -28,9 +29,10 @@ let view = 'home';
 function show(next, { push = true } = {}) {
   if (next !== 'post') { fetching++; player.clear(); $('go').disabled = false; }
   if (next === view) return;
+  if (view === 'clean') closeCleaner();
   view = next;
   document.body.dataset.view = next;
-  for (const id of ['home', 'post', 'library', 'settings']) $(id).hidden = id !== next;
+  for (const id of ['home', 'post', 'library', 'settings', 'clean']) $(id).hidden = id !== next;
   for (const tab of document.querySelectorAll('#tabs button')) tab.toggleAttribute('aria-current', tab.dataset.go === next);
   scrollTo(0, 0);
   if (!native && push) history.pushState({ view: next }, '');
@@ -38,7 +40,7 @@ function show(next, { push = true } = {}) {
   if (next === 'home') renderRecent();
   if (next === 'settings') renderSettings();
 }
-function back() { show('home'); }
+function back() { show(view === 'clean' ? 'library' : 'home'); }
 for (const button of document.querySelectorAll('[data-go]')) button.onclick = () => show(button.dataset.go);
 $('back').onclick = back;
 addEventListener('popstate', event => { const to = event.state?.view || 'home'; show(to === 'post' ? 'home' : to, { push: false }); });
@@ -369,8 +371,10 @@ function renderJob(job, force) {
 }
 
 function describe(job) {
+  const cleaned = / \(clean\)( \(\d+\))?\.\w+$/.test(job.filename || '');
   const clip = job.filename?.match(/\[([\d.]+)-([\d.]+)\]/), type = job.filename?.split('.').pop();
   const kind = { mp3: 'Audio', zip: 'Album', mp4: 'Video', webm: 'Video', mkv: 'Video' }[type] || 'Photo';
+  if (cleaned) return 'Cleaned';
   return clip ? `${kind === 'Audio' ? 'Audio clip' : 'Clip'} ${clip[1].replaceAll('.', ':')} to ${clip[2].replaceAll('.', ':')}` : kind;
 }
 
@@ -384,6 +388,7 @@ function thumb(job) {
 function actions(job, active) {
   const button = (picture, label, run) => { const b = make('button', { type: 'button', className: 'icon', onclick: run }, icon(picture)); b.setAttribute('aria-label', `${label}: ${job.label}`); if (desktop) b.title = label; return b; };
   const box = make('div', { className: 'acts' });
+  if (cleanable(job)) box.append(button('eraser', 'Remove a watermark', () => openCleaner(job)));
   if (job.saved) box.append(desktop ? button('folder', 'Show in folder', () => share(job)) : button('share', 'Share', () => share(job)));
   if (active && job.status !== 'done') box.append(button('x', 'Cancel', () => api(`/api/jobs/${job.id}`, { method: 'DELETE' }).catch(error => toast(error.message))));
   else if (!active) box.append(button('x', 'Remove from list', () => {
@@ -485,7 +490,7 @@ if (native) {
     addEventListener('paste', event => { if (!/^(INPUT|TEXTAREA)$/.test(event.target.tagName)) take(event.clipboardData.getData('text')); });
     addEventListener('dragover', event => event.preventDefault());
     addEventListener('drop', event => { event.preventDefault(); take(event.dataTransfer.getData('text/uri-list') || event.dataTransfer.getData('text')); });
-    addEventListener('keydown', event => { if (event.key === 'Escape' && view === 'post' && event.target.tagName !== 'INPUT') back(); });
+    addEventListener('keydown', event => { if (event.key === 'Escape' && (view === 'post' || view === 'clean') && event.target.tagName !== 'INPUT') back(); });
   }
   const updating = on => { $('updateNow').disabled = on; $('updateLater').hidden = on; $('updateBar').hidden = !on; };
   $('updateLater').onclick = () => { $('update').hidden = true; };
@@ -495,6 +500,14 @@ if (native) {
   };
   if (desktop && native.rules) localStorage.setItem('rules', native.rules);
   buildSettings();
+  setUp({ show, toast, view: () => view, changed: () => { for (const job of jobs.values()) renderJob(job, true); $('nothing').hidden = Boolean(jobs.size); },
+    started(job, from) {
+      Object.assign(job, { label: from.label, item: 0, thumb: from.thumb, fresh: true });
+      jobs.set(job.id, job);
+      show('library'); renderJob(job);
+      tell('track', { id: job.id });
+      poll(job);
+    } });
   native.onmessage = event => {
     const message = JSON.parse(event.data);
     if (message.type === 'watch') {
@@ -518,6 +531,7 @@ if (native) {
       updating(false); $('updateNow').textContent = $('updateNow').dataset.label || 'Update';
       $('updateProblem').textContent = message.reason; $('updateProblem').hidden = !message.reason;
     }
+    if (message.type === 'edit') fileReady(message);
     if (message.type === 'notice') toast(message.text);
     if (message.type === 'paste') fill(message.text);
     if (message.type === 'shared') { $('url').value = message.text; typed(); open(message.text); }

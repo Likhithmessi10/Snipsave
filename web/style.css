@@ -25,7 +25,7 @@ html:not(.site) .only{display:none!important}
 .brand{display:flex;align-items:center;gap:9px;font-weight:750;font-size:19px;letter-spacing:-.02em;margin-right:auto}
 .brand svg{width:32px;height:32px;padding:6px;border-radius:10px;background:var(--hot);color:#fff}
 #back{display:none;margin-left:-10px}
-[data-view=post] #back{display:grid}[data-view=post] .brand svg{display:none}[data-view=post] .brand{font-size:17px}
+:is([data-view=post],[data-view=clean]) #back{display:grid}:is([data-view=post],[data-view=clean]) .brand svg{display:none}:is([data-view=post],[data-view=clean]) .brand{font-size:17px}
 .icon{display:grid;place-items:center;width:44px;height:44px;border-radius:50%}
 .icon:active{background:var(--card)}
 #tabs{position:fixed;inset:auto 0 0;z-index:5;display:flex;justify-content:center;height:var(--tab);padding-bottom:env(safe-area-inset-bottom);background:var(--bg);border-top:1px solid var(--line)}
@@ -34,7 +34,7 @@ html:not(.site) .only{display:none!important}
 #tabs button[aria-current] svg{background:var(--tint);color:var(--hottext)}
 #tabs svg{width:56px;height:30px;padding:3px;border-radius:15px}
 #tabs em{position:absolute;top:5px;left:calc(50% + 10px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--hot);color:#fff;font:700 12px/18px Figtree,sans-serif;text-align:center}
-[data-view=post] #tabs{display:none}
+[data-view=post] #tabs,[data-view=clean] #tabs{display:none}
 
 /* buttons */
 .main{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:0 20px;border-radius:18px;background:var(--hot);color:#fff;font-size:17px;font-weight:700;transition:transform .12s}
@@ -138,7 +138,7 @@ input:focus-visible+span,.switch input:focus-visible+i{outline:3px solid var(--h
 .mid{display:grid;align-content:start;justify-items:center;gap:4px}
 #clipLength{font-size:13px;font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums}
 .dock{position:sticky;bottom:0;z-index:6;align-self:end;display:grid;gap:10px;margin:0 -20px;padding:12px 20px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 14px)}
-[data-view=post] main{padding-bottom:0}
+[data-view=post] main,[data-view=clean] main{padding-bottom:0}
 #download i{position:absolute;inset:0;width:0;background:#0003;transition:width .4s}
 #download span{position:relative;font-variant-numeric:tabular-nums}
 #download.busy{background:color-mix(in srgb,var(--hot) 72%,var(--bg))}#download.busy i{background:var(--hot)}
@@ -168,7 +168,8 @@ progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress
 #settings>.note{margin:-4px 0 12px;font-size:15px}
 .panel .howto{padding-block:14px;font-size:15px;line-height:1.45}
 .panel .switch{padding-block:12px}.panel .switch+.switch,.panel p+.switch{border-top:1px solid var(--line)}
-#watchProblem{padding-bottom:14px;color:var(--hottext);font-size:15px;font-weight:550}
+#extras>.note{margin-inline:4px}#extras .switch :is(.pill,.text){flex:none}
+#watchProblem,#cleanerProblem{padding-bottom:14px;color:var(--hottext);font-size:15px;font-weight:550}
 #rules{display:grid;gap:10px}
 #rules details{border-radius:22px;background:var(--card)}
 #rules summary{display:flex;align-items:center;gap:14px;min-height:72px;padding:10px 18px;border-radius:22px;cursor:pointer;list-style:none}
@@ -183,9 +184,30 @@ progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress
 #rules .qualities{grid-template-columns:repeat(auto-fit,minmax(68px,1fr))}#rules .qualities span{min-height:48px;padding:6px;text-align:center;font-size:15px}
 #rules input:checked+span{background:var(--tint)}
 
+/* watermark remover */
+#clean{max-width:860px;margin-inline:auto}
+#cleaner{display:flex;flex-direction:column;min-height:calc(100dvh - 64px - env(safe-area-inset-top))}
+#canvas{position:relative;width:min(100%,calc(max(200px,min(58vh,100dvh - 346px)) * var(--shape,1)));margin-inline:auto;border-radius:14px;overflow:hidden;background:var(--card);touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#frame{display:block;width:100%;height:100%;pointer-events:none}#frame:not([src]){visibility:hidden}
+#canvas.working::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,#fff6 50%,transparent 65%) 0/300% 100%;animation:shine 1.2s linear infinite}
+#marks{position:absolute;inset:0}
+.mark{position:absolute;border:2px solid #fff;border-radius:6px;outline:2px solid var(--hot);background:color-mix(in srgb,var(--hot) 24%,transparent);cursor:move}
+.mark:focus-visible{outline-width:4px}
+.tried .mark{background:none;border-color:transparent;outline:1.5px dashed #fffc}
+.mark button{position:absolute;right:-13px;top:-30px;display:grid;place-items:center;width:44px;height:44px}
+.mark button svg{width:26px;height:26px;padding:5px;border-radius:50%;background:var(--ink);color:var(--bg);stroke-width:2.6}
+.mark i{position:absolute;right:-16px;bottom:-16px;width:36px;height:36px;cursor:nwse-resize}
+.mark i::after{content:"";position:absolute;inset:10px;border-radius:50%;background:#fff;border:3px solid var(--hot)}
+#cleanTimeBox{display:block;margin:14px auto 0;width:100%}
+#cleanTime{width:100%;height:36px;margin:0;accent-color:var(--hot);cursor:pointer}
+#cleaner .heading{margin-top:14px}#cleanHint{margin-top:5px;color:var(--soft);font-size:15px;min-height:44px}
+#cleaner .tools{margin-top:8px}#cleaner .dock{margin-top:auto;align-self:auto}
+.pill:disabled{opacity:.5}
+@media(min-width:760px){#canvas{width:min(100%,calc(max(240px,100dvh - 270px) * var(--shape,1)))}#cleaner .heading{margin-right:270px}#cleaner .tools{margin-top:-62px;margin-bottom:16px;justify-content:flex-end;gap:22px}}
+
 #toast{overflow-wrap:anywhere;position:fixed;left:50%;bottom:calc(var(--tab) + 16px);z-index:9;width:max-content;max-width:min(420px,calc(100vw - 40px));padding:13px 18px;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:600;box-shadow:var(--shadow);opacity:0;visibility:hidden;transform:translate(-50%,12px);transition:.2s}
 #toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
-[data-view=post] #toast{bottom:96px}
+:is([data-view=post],[data-view=clean]) #toast{bottom:96px}
 dialog{border:0;border-radius:26px;padding:24px;max-width:min(400px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}
 dialog p{margin:10px 0 20px;color:var(--soft)}dialog::backdrop{background:#0009}
 
@@ -204,15 +226,15 @@ dialog p{margin:10px 0 20px;color:var(--soft)}dialog::backdrop{background:#0009}
 .desktop .main:not(:disabled):hover{filter:brightness(1.06)}
 @media(min-width:760px){
 .desktop body{--tab:0px;padding-left:212px}
-.desktop #tabs,.desktop [data-view=post] #tabs{display:flex;inset:0 auto 0 0;width:212px;height:auto;flex-direction:column;justify-content:flex-start;gap:4px;padding:84px 14px 0;border:0;border-right:1px solid var(--line)}
+.desktop #tabs,.desktop :is([data-view=post],[data-view=clean]) #tabs{display:flex;inset:0 auto 0 0;width:212px;height:auto;flex-direction:column;justify-content:flex-start;gap:4px;padding:84px 14px 0;border:0;border-right:1px solid var(--line)}
 .desktop #tabs button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;height:46px;padding:0 14px;border-radius:14px;font-size:15px}
 .desktop #tabs button[aria-current]{background:var(--tint);color:var(--hottext)}
 .desktop #tabs svg{width:22px;height:22px;padding:0;background:none!important}
 .desktop #tabs em{position:static;margin-left:auto}
 .desktop .brand{position:fixed;left:22px;top:20px;z-index:6}
-.desktop [data-view=post] .brand{font-size:19px}.desktop [data-view=post] .brand svg{display:block}
+.desktop :is([data-view=post],[data-view=clean]) .brand{font-size:19px}.desktop :is([data-view=post],[data-view=clean]) .brand svg{display:block}
 .desktop #top{z-index:6;max-width:none;height:64px;padding-inline:28px}
-.desktop body:not([data-view=post]) #top{height:28px;background:none}
+.desktop body:not([data-view=post],[data-view=clean]) #top{height:28px;background:none}
 .desktop main{padding-inline:36px}
 .desktop #home h1{margin-top:28px;font-size:48px;max-width:none}
 .desktop #sources{margin:20px 0 24px}

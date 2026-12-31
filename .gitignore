@@ -18,3 +18,5 @@ android/app/src/main/assets/engine.*
 *.keystore
 .claude/
 desktop/build/
+cleaner/build/
+cleaner/dist/

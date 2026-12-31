@@ -1,10 +1,14 @@
 package app.snipsave;
 
 import android.content.Context;
+import android.content.res.AssetFileDescriptor;
+import android.net.Uri;
 import android.util.Log;
 
 import com.yausername.ffmpeg.FFmpeg;
 import com.yausername.youtubedl_android.YoutubeDL;
+
+import org.json.JSONObject;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -12,6 +16,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -106,6 +111,31 @@ final class Engine {
         connection.setConnectTimeout(5000);
         connection.setReadTimeout(60000);
         return connection;
+    }
+
+    /** Gives the engine a saved file to work on. Returns {"file", what it is} or {"reason", why not}. */
+    static String[] handOver(Context context, Uri uri, String name) {
+        try (AssetFileDescriptor file = context.getContentResolver().openAssetFileDescriptor(uri, "r")) {
+            if (file == null) throw new IOException("Nothing there");
+            HttpURLConnection connection = open("/api/files?name=" + Uri.encode(name));
+            connection.setRequestMethod("POST");
+            connection.setDoOutput(true);
+            connection.setFixedLengthStreamingMode(file.getLength());
+            connection.setReadTimeout(180000);
+            IOException broken = null;
+            try (InputStream in = file.createInputStream(); OutputStream out = connection.getOutputStream()) {
+                byte[] buffer = new byte[256 * 1024];
+                int count;
+                while ((count = in.read(buffer)) > 0) out.write(buffer, 0, count);
+            } catch (IOException refused) { broken = refused; }   // the engine may say why
+            int status;
+            try { status = connection.getResponseCode(); } catch (IOException silent) { throw broken != null ? broken : silent; }
+            if (status == 200) return new String[]{"file", read(connection.getInputStream())};
+            return new String[]{"reason", new JSONObject(read(connection.getErrorStream())).optString("detail")};
+        } catch (Exception failed) {
+            Log.w(TAG, "Could not open the file", failed);
+            return new String[]{"reason", ""};
+        }
     }
 
     static String read(InputStream in) throws IOException {

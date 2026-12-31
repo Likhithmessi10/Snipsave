@@ -44,6 +44,7 @@ if (window.SnipsaveNative?.desktop) document.documentElement.classList.add('desk
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
   <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7.5h8M18 7.5h2M4 16.5h2M12 16.5h8"/><circle cx="15" cy="7.5" r="2.7"/><circle cx="9" cy="16.5" r="2.7"/></symbol>
   <symbol id="i-ask" viewBox="0 0 24 24"><path d="M4 6.5a2.5 2.5 0 0 1 2.5-2.5h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H12l-4.5 4v-4h-1A2.5 2.5 0 0 1 4 13.5zM8.5 8h7M8.5 11.8h4"/></symbol>
+  <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m13.6 4.6 5.8 5.8a2 2 0 0 1 0 2.8L13 19.6H8.6l-4-4a2 2 0 0 1 0-2.8l6.2-8.2a2 2 0 0 1 2.8 0zM8.3 8.3l7.4 7.4M13 19.6h7"/></symbol>
   <symbol id="b-youtube" viewBox="0 0 48 48"><rect x="4" y="10" width="40" height="28" rx="8" fill="#ff0033"/><path d="m20 17.5 11.5 6.5L20 30.5z" fill="#fff"/></symbol>
   <symbol id="b-instagram" viewBox="0 0 48 48"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#ffb13d"/><stop offset=".5" stop-color="#f1306d"/><stop offset="1" stop-color="#8a3ac8"/></linearGradient></defs><rect x="7" y="7" width="34" height="34" rx="10" fill="url(#ig)"/><rect x="13.5" y="13.5" width="21" height="21" rx="6.5" fill="none" stroke="#fff" stroke-width="2.8"/><circle cx="24" cy="24" r="5" fill="none" stroke="#fff" stroke-width="2.8"/><circle cx="30.2" cy="17.8" r="1.6" fill="#fff"/></symbol>
   <symbol id="b-twitter" viewBox="0 0 48 48"><path d="M9 9h9l8.3 11.5L36 9h4L28.2 23.2 41 39h-9l-9-12.2L12.5 39h-4l12.7-15z" fill="currentColor"/></symbol>
@@ -220,6 +221,25 @@ if (window.SnipsaveNative?.desktop) document.documentElement.classList.add('desk
     <h2>How to save them</h2>
     <p class="note" id="rulesNote">Choose once and copied links download by themselves. "Ask me" shows the choices each time.</p>
     <div id="rules"></div>
+    <div id="extras" hidden>
+      <h2>Extras</h2>
+      <div class="panel">
+        <div class="switch"><span><b>Watermark remover</b><small id="cleanerAbout"></small></span><button id="getCleaner" class="pill" type="button">Get</button><button id="dropCleaner" class="text" type="button" hidden>Uninstall</button></div>
+        <p id="cleanerProblem" class="bad" role="alert" hidden></p>
+      </div>
+      <p class="note">Use it on your own videos, or ones you have permission to edit.</p>
+    </div>
+  </section>
+
+  <section id="clean" hidden>
+    <div id="cleanLoading" aria-live="polite"><div class="ghost tall"></div><div class="ghost short"></div><span class="hush">Opening the file</span></div>
+    <div id="cleaner" hidden>
+      <div id="canvas"><img id="frame" alt="" draggable="false"><div id="marks"></div></div>
+      <label id="cleanTimeBox"><span class="hush">Moment in the video</span><input type="range" id="cleanTime" min="0" step="0.1"></label>
+      <div class="heading"><div><h1>Remove watermarks</h1><p id="cleanHint" aria-live="polite"></p></div></div>
+      <div class="row tools"><button id="addMark" class="text" type="button">Add a box</button><button id="tryClean" class="pill" type="button">Preview</button></div>
+      <div class="dock"><button id="runClean" class="main" type="button">Remove and save a copy</button></div>
+    </div>
   </section>
 </main>
 

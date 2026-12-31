@@ -497,8 +497,41 @@ sealed class Window : Form {
                 Task.Run(delegate { Finish(id, name, new MemoryStream(data)); });
                 break;
             case "open": WithFile(message, delegate(string file) { Process.Start(file); }); break;
+            case "edit":
+                string wanted = (string)message["id"], called = (string)message["name"];
+                bool there = false;
+                WithFile(message, delegate(string file) { there = true; Task.Run(delegate { HandOver(wanted, file, called); }); });
+                if (!there) Send("type", "edit", "id", wanted);
+                break;
             case "share": WithFile(message, delegate(string file) { Process.Start("explorer.exe", "/select,\"" + file + "\""); }); break;
         }
+    }
+
+    /// <summary>Gives the engine a copy of a saved file to work on, and tells the page what it is.</summary>
+    void HandOver(string id, string file, string name) {
+        string reason = "";
+        try {
+            var request = engine.Request("/api/files?name=" + Uri.EscapeDataString(name));
+            request.Method = "POST";
+            request.AllowWriteStreamBuffering = false;
+            request.Timeout = request.ReadWriteTimeout = 180000;
+            using (var source = File.OpenRead(file)) {
+                request.ContentLength = source.Length;
+                using (var target = request.GetRequestStream()) source.CopyTo(target, 1 << 20);
+            }
+            using (var answer = request.GetResponse())
+            using (var reader = new StreamReader(answer.GetResponseStream(), Encoding.UTF8)) {
+                string about = reader.ReadToEnd();
+                Later(delegate { Send("type", "edit", "id", id, "file", about); });
+                return;
+            }
+        } catch (WebException refused) {
+            Places.Log("Could not open the file: " + refused.Message);
+            if (refused.Response != null)
+                using (var reader = new StreamReader(refused.Response.GetResponseStream(), Encoding.UTF8))
+                    try { reason = (string)Json.Read(reader.ReadToEnd())["detail"]; } catch (Exception) { /* no details */ }
+        } catch (Exception failed) { Places.Log("Could not open the file: " + failed); }
+        Later(delegate { Send("type", "edit", "id", id, "reason", reason); });
     }
 
     static void Browse(string address) {

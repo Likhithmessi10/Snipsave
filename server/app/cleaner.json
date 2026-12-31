@@ -1,0 +1,25 @@
+{
+ "version": 1,
+ "files": {
+  "windows-x64": {
+   "file": "cleaner-windows-x64.dll",
+   "size": 18944,
+   "sha256": "9c78a9c3f002199d42da5e18f8ac05d6fd93f444ce195c3e05177bada6a8ff40"
+  },
+  "android-arm64": {
+   "file": "cleaner-android-arm64.so",
+   "size": 12000,
+   "sha256": "fc79bca18dac2a8ec29794ddc17c5affb52b40ee3029eb58d86f609d9bcbbf6d"
+  },
+  "android-arm": {
+   "file": "cleaner-android-arm.so",
+   "size": 12808,
+   "sha256": "c4c33ba3bf03508b710fd97085c98fbe34751171ff062591889fa9045b5cfea8"
+  },
+  "android-x64": {
+   "file": "cleaner-android-x64.so",
+   "size": 18128,
+   "sha256": "6d118296e1b98467da8e5b5d6395bdab311ea32ad4bbe11a3cfdad3d00eca1f4"
+  }
+ }
+}

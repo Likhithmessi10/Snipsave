@@ -255,6 +255,14 @@ public class MainActivity extends Activity {
             case "open":
                 view(Uri.parse(message.getString("uri")), message.getString("mime"));
                 break;
+            case "edit":
+                String wanted = message.getString("id"), called = message.getString("name");
+                Uri source = Uri.parse(message.getString("uri"));
+                new Thread(() -> {
+                    String[] answer = Engine.handOver(getApplicationContext(), source, called);
+                    runOnUiThread(() -> send("type", "edit", "id", wanted, answer[0], answer[1]));
+                }).start();
+                break;
             case "share":
                 Uri uri = Uri.parse(message.getString("uri"));
                 Intent share = new Intent(Intent.ACTION_SEND).setType(message.getString("mime"))
